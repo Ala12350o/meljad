@@ -32,7 +32,9 @@ document.addEventListener("DOMContentLoaded", () => {
     categories: document.getElementById("screen-categories"),
     details: document.getElementById("screen-details"),
     cart: document.getElementById("screen-cart"),
-    dashboard: document.getElementById("screen-dashboard")
+    dashboard: document.getElementById("screen-dashboard"),
+    offers: document.getElementById("screen-offers"),
+    dev: document.getElementById("screen-dev")
   };
 
   const headers = {
@@ -60,23 +62,23 @@ document.addEventListener("DOMContentLoaded", () => {
     renderProductDetails(state.activeProduct);
     renderCart();
     renderDashboard();
+    renderOffers();
   }
 
   // Navigation Logic
   window.navigateTo = function(screenId) {
-    if (screenId === "offers-redirect") {
-      // Redirect to Categories page and filter by Price: Active
-      state.currentScreen = "categories";
-      navigateToScreen("categories");
-      // Simulate search and highlight offers
-      const searchInput = document.getElementById("category-search-input");
-      if (searchInput) searchInput.value = "Ofertas do Dia";
-      renderCategories("offers");
-      return;
-    }
-
     state.currentScreen = screenId;
     navigateToScreen(screenId);
+  };
+
+  // Show "Em Desenvolvimento" page with feature name
+  window.showDevPage = function(featureName) {
+    const featureLabel = document.getElementById("dev-feature-name");
+    if (featureLabel) {
+      featureLabel.textContent = `"${featureName}" está em desenvolvimento`;
+    }
+    state.currentScreen = "dev";
+    navigateToScreen("dev");
   };
 
   function navigateToScreen(screenId) {
@@ -115,6 +117,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Map offers redirect/categories screen tab
     if (screenId === "home") navTabs.home.classList.add("active");
     else if (screenId === "categories") navTabs.categories.classList.add("active");
+    else if (screenId === "offers") navTabs.offers.classList.add("active");
     else if (screenId === "cart") navTabs.cart.classList.add("active");
     else if (screenId === "dashboard") navTabs.dashboard.classList.add("active");
     
@@ -743,6 +746,235 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  // --- SCREEN 7: OFFERS PAGE RENDERING ---
+  function renderOffers() {
+    const offersContainer = document.getElementById("offers-full-list");
+    const sponsoredContainer = document.getElementById("offers-sponsored-full-list");
+    if (!offersContainer || !sponsoredContainer) return;
+
+    offersContainer.innerHTML = "";
+    sponsoredContainer.innerHTML = "";
+
+    // Update offers count
+    const countBadge = document.getElementById("offers-total-count");
+    if (countBadge) {
+      countBadge.textContent = `${MOCK_DATA.dailyOffers.length} ofertas`;
+    }
+
+    // Sync countdown timer with offers page timer
+    syncOffersCountdown();
+
+    // Render daily offer cards (full width)
+    MOCK_DATA.dailyOffers.forEach(offer => {
+      const card = document.createElement("div");
+      card.className = "offer-full-card";
+      card.onclick = () => {
+        state.activeProduct = {
+          id: offer.id,
+          name: offer.name,
+          badge: offer.discount,
+          rating: offer.rating,
+          reviewsCount: offer.reviews,
+          price: offer.price,
+          originalPrice: offer.originalPrice,
+          discount: `Economize R$ ${(offer.originalPrice - offer.price).toFixed(2).replace('.', ',')} (${offer.discount})`,
+          description: `Oferta por tempo limitado: adquira o ${offer.name} por um preço imperdível e frete grátis nacional.`,
+          images: [
+            offer.image,
+            "https://images.unsplash.com/photo-1542496658-e33a6d0d50f6?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1517256064527-09c53b2d0ec6?w=500&auto=format&fit=crop&q=60"
+          ],
+          delivery: {
+            estimate: "Entrega estimada para amanhã",
+            cutoff: "Hoje dentro de 3h 45m",
+            location: "Entregar em São Paulo, 01001-000"
+          },
+          seller: {
+            name: "Meljad Oficial Store",
+            badge: "Vendedor Platinum",
+            url: "#"
+          },
+          highlights: [
+            "Garantia de 1 ano do fabricante",
+            "Disponibilidade de frete rápido prime",
+            "Qualidade premium testada e garantida"
+          ],
+          reviews: MOCK_DATA.productDetails.reviews,
+          related: MOCK_DATA.productDetails.related
+        };
+        renderProductDetails(state.activeProduct);
+        window.navigateTo("details");
+      };
+
+      const savings = (offer.originalPrice - offer.price).toFixed(2).replace('.', ',');
+
+      card.innerHTML = `
+        <div class="offer-full-img">
+          <img src="${offer.image}" alt="${offer.name}">
+          <span class="offer-full-discount">${offer.discount}</span>
+        </div>
+        <div class="offer-full-info">
+          <h4 class="offer-full-name">${offer.name}</h4>
+          <div class="offer-full-rating">
+            <div class="star-rating">
+              <span class="material-icons">star</span>
+              <span style="font-weight: bold;">${offer.rating}</span>
+            </div>
+            <span class="rating-text">(${offer.reviews} avaliações)</span>
+          </div>
+          <div class="offer-full-prices">
+            <span class="offer-full-old-price">R$ ${offer.originalPrice.toFixed(2).replace('.', ',')}</span>
+            <span class="offer-full-current-price">R$ ${offer.price.toFixed(2).replace('.', ',')}</span>
+          </div>
+          <div class="offer-full-savings">
+            <span class="material-icons" style="font-size: 14px;">savings</span>
+            Economize R$ ${savings}
+          </div>
+          <div class="offer-full-tags">
+            ${offer.freeShipping ? '<span class="offer-full-tag"><span class="material-icons" style="font-size: 12px;">local_shipping</span> Frete Grátis</span>' : ''}
+            <span class="offer-full-tag"><span class="material-icons" style="font-size: 12px;">verified</span> Garantido</span>
+          </div>
+          <button class="offer-full-cart-btn" onclick="event.stopPropagation(); addOfferToCart('${offer.id}')">
+            <span class="material-icons" style="font-size: 16px;">add_shopping_cart</span>
+            Adicionar ao Carrinho
+          </button>
+        </div>
+      `;
+      offersContainer.appendChild(card);
+    });
+
+    // Render sponsored products
+    state.sponsored.forEach(spon => {
+      const card = document.createElement("div");
+      card.className = "offer-full-card offer-full-card-compact";
+      card.onclick = () => {
+        state.activeProduct = {
+          id: spon.id,
+          name: spon.name,
+          badge: spon.badge,
+          rating: spon.rating,
+          reviewsCount: spon.reviews,
+          price: spon.price,
+          originalPrice: spon.price * 1.15,
+          discount: `Economize R$ ${(spon.price * 0.15).toFixed(2).replace('.', ',')}`,
+          description: `Produto recomendado com base no seu interesse. Qualidade superior garantida.`,
+          images: [
+            spon.image,
+            "https://images.unsplash.com/photo-1542496658-e33a6d0d50f6?w=500&auto=format&fit=crop&q=60",
+          ],
+          delivery: {
+            estimate: "Entrega Rápida Prime",
+            cutoff: "Despacho em 2h",
+            location: "Seu endereço padrão"
+          },
+          seller: {
+            name: "Loja Patrocinadora Premium",
+            badge: "Anunciante Verificado",
+            url: "#"
+          },
+          highlights: [
+            "Satisfação garantida ou seu dinheiro de volta",
+            "Suporte prioritário"
+          ],
+          reviews: MOCK_DATA.productDetails.reviews,
+          related: MOCK_DATA.productDetails.related
+        };
+        renderProductDetails(state.activeProduct);
+        window.navigateTo("details");
+      };
+
+      card.innerHTML = `
+        <div class="offer-full-img">
+          <img src="${spon.image}" alt="${spon.name}">
+        </div>
+        <div class="offer-full-info">
+          <h4 class="offer-full-name">${spon.name}</h4>
+          <div class="offer-full-rating">
+            <div class="star-rating">
+              <span class="material-icons">star</span>
+              <span style="font-weight: bold;">${spon.rating}</span>
+            </div>
+            <span class="rating-text">(${spon.reviews})</span>
+          </div>
+          <div class="offer-full-prices">
+            <span class="offer-full-current-price">R$ ${spon.price.toFixed(2).replace('.', ',')}</span>
+          </div>
+          <div class="offer-full-tags">
+            ${spon.shippingClass === 'free' ? '<span class="offer-full-tag"><span class="material-icons" style="font-size: 12px;">local_shipping</span> Frete Grátis</span>' : '<span class="offer-full-tag"><span class="material-icons" style="font-size: 12px;">bolt</span> Entrega Rápida</span>'}
+          </div>
+        </div>
+      `;
+      sponsoredContainer.appendChild(card);
+    });
+
+    // Coupon copy button
+    const couponBtn = document.getElementById("coupon-copy-btn");
+    if (couponBtn) {
+      couponBtn.onclick = () => {
+        navigator.clipboard.writeText("MELJAD10").catch(() => {});
+        couponBtn.textContent = "Copiado!";
+        couponBtn.style.background = "#00CC52";
+        showToast('Cupom "MELJAD10" copiado para a área de transferência!');
+        setTimeout(() => {
+          couponBtn.textContent = "Copiar";
+          couponBtn.style.background = "";
+        }, 2000);
+      };
+    }
+
+    // Notification button
+    const notifyBtn = document.getElementById("offers-notify-btn");
+    if (notifyBtn) {
+      notifyBtn.onclick = () => {
+        showToast('Notificações ativadas! Você receberá alertas de novas promoções.');
+        notifyBtn.innerHTML = '<span class="material-icons" style="font-size: 16px;">notifications_active</span> Notificações Ativadas';
+        notifyBtn.style.background = "#022C22";
+        notifyBtn.style.color = "#00FF66";
+        notifyBtn.style.border = "1px solid #00FF66";
+      };
+    }
+  }
+
+  // Helper to add offer to cart from offers page
+  window.addOfferToCart = function(offerId) {
+    const offer = MOCK_DATA.dailyOffers.find(o => o.id === offerId);
+    if (!offer) return;
+
+    const existing = state.cart.find(item => item.id === offer.id);
+    if (existing) {
+      existing.quantity++;
+    } else {
+      state.cart.push({
+        id: offer.id,
+        name: offer.name.split(" ").slice(0, 3).join(" ") + "...",
+        subtitle: "Oferta do Dia",
+        badge: offer.discount,
+        badgeClass: "hot",
+        image: offer.image,
+        price: offer.price,
+        quantity: 1
+      });
+    }
+    updateCartBadges();
+    saveState();
+    renderCart();
+    showToast(`"${offer.name.split(" ").slice(0, 4).join(" ")}..." adicionado ao carrinho!`);
+  };
+
+  // Sync countdown timer on offers page
+  function syncOffersCountdown() {
+    const homeTimer = document.getElementById("countdown-timer");
+    const offersTimer = document.getElementById("offers-countdown-timer");
+    if (homeTimer && offersTimer) {
+      offersTimer.textContent = homeTimer.textContent;
+      // Create an observer to keep them in sync
+      const observer = new MutationObserver(() => {
+        offersTimer.textContent = homeTimer.textContent;
+      });
+      observer.observe(homeTimer, { childList: true, characterData: true, subtree: true });
+    }
+  }
+
   // --- ACTIONS & EVENTS ---
   function setupEventListeners() {
     // Sidebar logic
@@ -781,6 +1013,56 @@ document.addEventListener("DOMContentLoaded", () => {
         input.select();
       }, 100);
     });
+
+    // Filter pills functionality
+    const filterCatBtn = document.getElementById("filter-cat-btn");
+    const filterPriceBtn = document.getElementById("filter-price-btn");
+    const filterRatingBtn = document.getElementById("filter-rating-btn");
+
+    if (filterCatBtn) {
+      filterCatBtn.addEventListener("click", () => {
+        // Toggle active state and cycle through categories
+        document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+        filterCatBtn.classList.add('active');
+        const cats = ['Eletrônicos', 'Moda', 'Casa', 'Brinquedos', 'Bebê / Beleza'];
+        const currentText = filterCatBtn.textContent.trim().split(' ')[1] || '';
+        const idx = cats.indexOf(currentText);
+        const nextCat = cats[(idx + 1) % cats.length];
+        filterCatBtn.innerHTML = `Categoria: ${nextCat} <span class="material-icons" style="font-size: 14px;">expand_more</span>`;
+        const searchInputEl = document.getElementById("category-search-input");
+        searchInputEl.value = nextCat;
+        renderCategories();
+      });
+    }
+
+    if (filterPriceBtn) {
+      filterPriceBtn.addEventListener("click", () => {
+        document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+        filterPriceBtn.classList.add('active');
+        const priceFilters = ['Todos', 'Até R$1.000', 'R$1.000 - R$3.000', 'Acima de R$3.000'];
+        const currentText = filterPriceBtn.textContent.trim().replace('Preço: ', '').split(' ')[0];
+        let idx = priceFilters.findIndex(f => filterPriceBtn.textContent.trim().includes(f));
+        idx = (idx + 1) % priceFilters.length;
+        filterPriceBtn.innerHTML = `Preço: ${priceFilters[idx]} <span class="material-icons" style="font-size: 14px;">expand_more</span>`;
+        // Apply price filter
+        state._priceFilter = idx;
+        renderCategoriesWithPriceFilter(idx);
+      });
+    }
+
+    if (filterRatingBtn) {
+      filterRatingBtn.addEventListener("click", () => {
+        document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+        filterRatingBtn.classList.add('active');
+        const ratings = ['Todas', '4.0+', '4.5+', '4.8+'];
+        const currentText = filterRatingBtn.textContent.trim();
+        let idx = ratings.findIndex(r => currentText.includes(r));
+        idx = (idx + 1) % ratings.length;
+        filterRatingBtn.innerHTML = `Avaliação: ${ratings[idx]} <span class="material-icons" style="font-size: 14px;">expand_more</span>`;
+        state._ratingFilter = idx;
+        renderCategoriesWithRatingFilter(idx);
+      });
+    }
 
     // Add to Cart from Details
     const addCartBtn = document.getElementById("btn-add-cart-trigger");
@@ -897,6 +1179,207 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("new-prod-category").selectedIndex = 0;
   }
 
+  // Price filter for categories
+  function renderCategoriesWithPriceFilter(filterIdx) {
+    const gridContainer = document.getElementById("search-products-grid");
+    gridContainer.innerHTML = "";
+
+    let list = [...state.products];
+    const searchVal = document.getElementById("category-search-input").value.toLowerCase();
+
+    if (searchVal) {
+      list = list.filter(p =>
+        p.name.toLowerCase().includes(searchVal) ||
+        (p.description && p.description.toLowerCase().includes(searchVal))
+      );
+    }
+
+    // Apply price filter
+    if (filterIdx === 1) {
+      list = list.filter(p => p.price <= 1000);
+    } else if (filterIdx === 2) {
+      list = list.filter(p => p.price >= 1000 && p.price <= 3000);
+    } else if (filterIdx === 3) {
+      list = list.filter(p => p.price > 3000);
+    }
+
+    if (list.length === 0) {
+      gridContainer.innerHTML = `
+        <div style="grid-column: 1 / -1; text-align: center; padding: 40px 16px; color: var(--text-muted);">
+          <span class="material-icons" style="font-size: 48px; color: #1e1e22; margin-bottom: 12px;">search_off</span>
+          <p style="font-weight: 600;">Nenhum produto encontrado</p>
+          <p style="font-size: 11px; margin-top: 4px;">Tente ajustar seus filtros</p>
+        </div>
+      `;
+      return;
+    }
+
+    renderProductCards(list, gridContainer);
+  }
+
+  // Rating filter for categories
+  function renderCategoriesWithRatingFilter(filterIdx) {
+    const gridContainer = document.getElementById("search-products-grid");
+    gridContainer.innerHTML = "";
+
+    let list = [...state.products];
+    const searchVal = document.getElementById("category-search-input").value.toLowerCase();
+
+    if (searchVal) {
+      list = list.filter(p =>
+        p.name.toLowerCase().includes(searchVal) ||
+        (p.description && p.description.toLowerCase().includes(searchVal))
+      );
+    }
+
+    // Apply rating filter
+    const minRatings = [0, 4.0, 4.5, 4.8];
+    if (filterIdx > 0) {
+      list = list.filter(p => p.rating >= minRatings[filterIdx]);
+    }
+
+    if (list.length === 0) {
+      gridContainer.innerHTML = `
+        <div style="grid-column: 1 / -1; text-align: center; padding: 40px 16px; color: var(--text-muted);">
+          <span class="material-icons" style="font-size: 48px; color: #1e1e22; margin-bottom: 12px;">search_off</span>
+          <p style="font-weight: 600;">Nenhum produto encontrado</p>
+          <p style="font-size: 11px; margin-top: 4px;">Tente ajustar seus filtros</p>
+        </div>
+      `;
+      return;
+    }
+
+    renderProductCards(list, gridContainer);
+  }
+
+  // Shared helper to render product cards in a grid
+  function renderProductCards(list, gridContainer) {
+    list.forEach(prod => {
+      const card = document.createElement("div");
+      card.className = "product-card";
+
+      card.onclick = (e) => {
+        if (e.target.closest('.fav-btn')) return;
+
+        state.activeProduct = {
+          id: prod.id,
+          name: prod.name,
+          badge: prod.badge || "DESTAQUE",
+          rating: prod.rating,
+          reviewsCount: prod.reviews,
+          price: prod.price,
+          originalPrice: prod.price * 1.25,
+          discount: `Economize R$ ${(prod.price * 0.25).toFixed(2).replace('.', ',')} (20% de desconto)`,
+          description: `O ${prod.name} oferece o que há de melhor em tecnologia, design premium, tela imersiva e performance superior.`,
+          images: [
+            prod.image,
+            "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=500&auto=format&fit=crop&q=60",
+            "https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=500&auto=format&fit=crop&q=60"
+          ],
+          delivery: {
+            estimate: prod.shippingType === "Entrega Rápida" ? "Entrega estimada para hoje" : "Entrega estimada para amanhã",
+            cutoff: "Hoje dentro de 2h 15m",
+            location: "Entregar em São Paulo, 01001-000"
+          },
+          seller: {
+            name: "TechStore Oficial",
+            badge: "Vendedor Platinum",
+            url: "#"
+          },
+          highlights: [
+            "Conectividade de última geração",
+            "Bateria otimizada inteligente",
+            "Materiais resistentes e premium"
+          ],
+          reviews: MOCK_DATA.productDetails.reviews,
+          related: MOCK_DATA.productDetails.related
+        };
+        renderProductDetails(state.activeProduct);
+        window.navigateTo("details");
+      };
+
+      const isFav = prod.favorite ? 'active' : '';
+      const favIcon = prod.favorite ? 'favorite' : 'favorite_border';
+
+      card.innerHTML = `
+        ${prod.badge ? `<span class="product-badge-blue">${prod.badge}</span>` : ''}
+        <button class="fav-btn ${isFav}" data-id="${prod.id}" aria-label="Favoritar">
+          <span class="material-icons" style="font-size: 16px;">${favIcon}</span>
+        </button>
+        <div class="product-img-box">
+          <img src="${prod.image}" alt="${prod.name}">
+        </div>
+        <h4 class="product-title">${prod.name}</h4>
+        <div style="display: flex; align-items: center; margin-bottom: 6px;">
+          <div class="star-rating">
+            <span class="material-icons">star</span>
+            <span style="font-weight: bold;">${prod.rating}</span>
+          </div>
+          <span class="rating-text">(${prod.reviews})</span>
+        </div>
+        <div class="product-price-row">
+          <span class="product-price">R$ ${prod.price.toFixed(2).replace('.', ',')}</span>
+          <span class="shipping-status ${prod.shippingClass}">${prod.shippingType}</span>
+        </div>
+      `;
+      gridContainer.appendChild(card);
+    });
+
+    // Favorite click listeners
+    gridContainer.querySelectorAll(".fav-btn").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const id = btn.getAttribute("data-id");
+        const prod = state.products.find(p => p.id === id);
+        if (prod) {
+          prod.favorite = !prod.favorite;
+          saveState();
+          const icon = btn.querySelector(".material-icons");
+          if (prod.favorite) {
+            btn.classList.add("active");
+            icon.textContent = "favorite";
+          } else {
+            btn.classList.remove("active");
+            icon.textContent = "favorite_border";
+          }
+        }
+      });
+    });
+  }
+
+  // Dev page "Me avise" chip handler
+  function setupDevPageChips() {
+    document.querySelectorAll('.dev-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        showToast('Notificação registrada! Você será avisado quando esta funcionalidade estiver disponível.');
+      });
+    });
+  }
+
+  // Toast notification helper
+  function showToast(message) {
+    let existingToast = document.querySelector('.toast-notification');
+    if (existingToast) existingToast.remove();
+
+    const toast = document.createElement('div');
+    toast.className = 'toast-notification';
+    toast.innerHTML = `
+      <span class="material-icons" style="font-size: 18px; color: #00FF66;">check_circle</span>
+      <span>${message}</span>
+    `;
+    document.querySelector('.app-container').appendChild(toast);
+
+    setTimeout(() => {
+      toast.classList.add('show');
+    }, 10);
+
+    setTimeout(() => {
+      toast.classList.remove('show');
+      setTimeout(() => toast.remove(), 300);
+    }, 3000);
+  }
+
   // Run initial calculations
   init();
+  setupDevPageChips();
 });

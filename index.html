@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,14 +9,15 @@
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
 </head>
+
 <body>
 
   <!-- Phone/Mobile Emulator Container -->
   <div class="app-container">
-  
+
     <!-- SIDEBAR OVERLAY -->
     <div id="sidebar-overlay" class="sidebar-overlay"></div>
-    
+
     <!-- SIDEBAR MENU -->
     <div id="app-sidebar" class="sidebar">
       <div class="sidebar-header">
@@ -23,13 +25,18 @@
         <button id="close-sidebar-btn" class="icon-btn"><span class="material-icons">close</span></button>
       </div>
       <div class="sidebar-menu">
-        <a href="#" onclick="navigateTo('home'); document.getElementById('close-sidebar-btn').click();" class="sidebar-link"><span class="material-icons">home</span> Início</a>
-        <a href="#" onclick="navigateTo('categories'); document.getElementById('close-sidebar-btn').click();" class="sidebar-link"><span class="material-icons">grid_view</span> Categorias</a>
-        <a href="#" onclick="navigateTo('offers-redirect'); document.getElementById('close-sidebar-btn').click();" class="sidebar-link"><span class="material-icons">local_offer</span> Ofertas</a>
-        <a href="#" onclick="navigateTo('dashboard'); document.getElementById('close-sidebar-btn').click();" class="sidebar-link"><span class="material-icons">storefront</span> Painel de Vendas</a>
+        <a href="#" onclick="navigateTo('home'); document.getElementById('close-sidebar-btn').click();"
+          class="sidebar-link"><span class="material-icons">home</span> Início</a>
+        <a href="#" onclick="navigateTo('categories'); document.getElementById('close-sidebar-btn').click();"
+          class="sidebar-link"><span class="material-icons">grid_view</span> Categorias</a>
+        <a href="#" onclick="navigateTo('offers'); document.getElementById('close-sidebar-btn').click();" class="sidebar-link"><span class="material-icons">local_offer</span> Ofertas</a>
+        <a href="#" onclick="navigateTo('dashboard'); document.getElementById('close-sidebar-btn').click();"
+          class="sidebar-link"><span class="material-icons">storefront</span> Painel de Vendas</a>
         <div class="sidebar-divider"></div>
-        <a href="#" class="sidebar-link"><span class="material-icons">settings</span> Configurações</a>
-        <a href="#" class="sidebar-link"><span class="material-icons">help_outline</span> Ajuda</a>
+        <a href="#" onclick="showDevPage('Configurações'); document.getElementById('close-sidebar-btn').click();"
+          class="sidebar-link"><span class="material-icons">settings</span> Configurações</a>
+        <a href="#" onclick="showDevPage('Central de Ajuda'); document.getElementById('close-sidebar-btn').click();"
+          class="sidebar-link"><span class="material-icons">help_outline</span> Ajuda</a>
       </div>
     </div>
 
@@ -61,10 +68,12 @@
         <img src="images/logo-icon.svg" alt="MELJAD Logo" class="app-header-logo-icon">
       </div>
       <div class="actions-right">
-        <button class="icon-btn" id="header-user-icon" aria-label="Conta" style="display: none;">
+        <button class="icon-btn" id="header-user-icon" aria-label="Conta" style="display: none;"
+          onclick="showDevPage('Minha Conta')">
           <span class="material-icons">person</span>
         </button>
-        <button class="icon-btn" id="header-notification-icon" aria-label="Notificações" style="display: none;">
+        <button class="icon-btn" id="header-notification-icon" aria-label="Notificações" style="display: none;"
+          onclick="showDevPage('Notificações')">
           <span class="material-icons">notifications</span>
           <span class="cart-badge" style="background: red; width: 6px; height: 6px; top: 0; right: 0;"></span>
         </button>
@@ -114,9 +123,9 @@
             <span class="material-icons" style="font-size: 14px;">schedule</span>
             <span id="countdown-timer">Termina em 05:22:17</span>
           </div>
-          <a href="#" class="view-all-link" onclick="navigateTo('categories')">Ver Todo</a>
+          <a href="#" class="view-all-link" onclick="navigateTo('offers')">Ver Todo</a>
         </div>
-        
+
         <div class="offers-grid" id="home-offers-list">
           <!-- Dynamically populated -->
         </div>
@@ -124,7 +133,8 @@
         <!-- Vitrine Patrocinados -->
         <div class="offers-header" style="margin-top: 24px;">
           <h3 class="section-title" style="margin-bottom: 0;">Recomendados para Você</h3>
-          <span class="product-badge-green" style="position: static; font-size: 8px; margin-left: 8px;">PATROCINADOS</span>
+          <span class="product-badge-green"
+            style="position: static; font-size: 8px; margin-left: 8px;">PATROCINADOS</span>
         </div>
         <div class="offers-grid" id="home-sponsored-list">
           <!-- Dynamically populated -->
@@ -139,12 +149,12 @@
             <button>Começar a Vender</button>
           </div>
           <div class="promo-row">
-            <div class="promo-card yellow-card">
+            <div class="promo-card yellow-card" onclick="showDevPage('Entrega no Mesmo Dia')">
               <span class="material-icons">bolt</span>
               <h4>Entrega no Mesmo Dia</h4>
               <p>Disponível em cidades selecionadas para membros MELJAD Prime.</p>
             </div>
-            <div class="promo-card pink-card">
+            <div class="promo-card pink-card" onclick="showDevPage('Recompensas Diárias')">
               <span class="material-icons">stars</span>
               <h4>Recompensas Diárias</h4>
               <p>Acumule moedas em cada compra e economize muito.</p>
@@ -156,7 +166,7 @@
         <div class="luxury-banner">
           <h3>Seleção de Luxo</h3>
           <p>Marcas premium selecionadas para o estilo de vida sofisticado.</p>
-          <button class="luxury-arrow-btn" aria-label="Ver Coleção">
+          <button class="luxury-arrow-btn" aria-label="Ver Coleção" onclick="showDevPage('Seleção de Luxo')">
             <span class="material-icons">arrow_forward</span>
           </button>
           <div class="carousel-indicators" style="left: 24px; transform: none; bottom: 24px;">
@@ -169,30 +179,33 @@
         <!-- Footer -->
         <footer class="footer">
           <img src="images/logo.svg" alt="MELJAD Logo" class="app-footer-logo">
-          <p class="footer-text">Sua plataforma global para tudo o que você precisa, de itens básicos diários a mimos de luxo.</p>
-          
+          <p class="footer-text">Sua plataforma global para tudo o que você precisa, de itens básicos diários a mimos de
+            luxo.</p>
+
           <div class="social-icons">
-            <a href="#" class="social-icon" aria-label="Web"><span class="material-icons">language</span></a>
-            <a href="#" class="social-icon" aria-label="Instagram"><span class="material-icons">photo_camera</span></a>
+            <a href="#" class="social-icon" aria-label="Web" onclick="showDevPage('Website Externo')"><span
+                class="material-icons">language</span></a>
+            <a href="#" class="social-icon" aria-label="Instagram" onclick="showDevPage('Instagram')"><span
+                class="material-icons">photo_camera</span></a>
           </div>
 
           <div class="footer-links-group">
             <h4 class="footer-links-title">Atendimento ao Cliente</h4>
             <ul class="footer-links-list">
-              <li><a href="#">Central de Ajuda</a></li>
-              <li><a href="#">Rastreie seu Pedido</a></li>
-              <li><a href="#">Trocas e Devoluções</a></li>
-              <li><a href="#">Guia de Envio</a></li>
+              <li><a href="#" onclick="showDevPage('Central de Ajuda')">Central de Ajuda</a></li>
+              <li><a href="#" onclick="showDevPage('Rastreamento de Pedidos')">Rastreie seu Pedido</a></li>
+              <li><a href="#" onclick="showDevPage('Trocas e Devoluções')">Trocas e Devoluções</a></li>
+              <li><a href="#" onclick="showDevPage('Guia de Envio')">Guia de Envio</a></li>
             </ul>
           </div>
 
           <div class="footer-links-group">
             <h4 class="footer-links-title">Sobre a Meljad</h4>
             <ul class="footer-links-list">
-              <li><a href="#">Nossa História</a></li>
-              <li><a href="#">Carreiras</a></li>
-              <li><a href="#">Termos de Serviço</a></li>
-              <li><a href="#">Política de Privacidade</a></li>
+              <li><a href="#" onclick="showDevPage('Nossa História')">Nossa História</a></li>
+              <li><a href="#" onclick="showDevPage('Carreiras')">Carreiras</a></li>
+              <li><a href="#" onclick="showDevPage('Termos de Serviço')">Termos de Serviço</a></li>
+              <li><a href="#" onclick="showDevPage('Política de Privacidade')">Política de Privacidade</a></li>
             </ul>
           </div>
 
@@ -220,9 +233,12 @@
 
         <!-- Filter Row -->
         <div class="filter-row">
-          <div class="filter-pill" id="filter-cat-btn">Categoria <span class="material-icons" style="font-size: 14px;">expand_more</span></div>
-          <div class="filter-pill active" id="filter-price-btn">Preço: Todos <span class="material-icons" style="font-size: 14px;">expand_more</span></div>
-          <div class="filter-pill" id="filter-rating-btn">Avaliação <span class="material-icons" style="font-size: 14px;">expand_more</span></div>
+          <div class="filter-pill" id="filter-cat-btn">Categoria <span class="material-icons"
+              style="font-size: 14px;">expand_more</span></div>
+          <div class="filter-pill active" id="filter-price-btn">Preço: Todos <span class="material-icons"
+              style="font-size: 14px;">expand_more</span></div>
+          <div class="filter-pill" id="filter-rating-btn">Avaliação <span class="material-icons"
+              style="font-size: 14px;">expand_more</span></div>
         </div>
 
         <!-- Product Listing Grid -->
@@ -231,20 +247,22 @@
         </div>
 
         <!-- Load More Button -->
-        <button class="load-more-btn" id="load-more-products-btn">Carregar Mais Resultados</button>
+        <button class="load-more-btn" id="load-more-products-btn" onclick="showDevPage('Mais Resultados')">Carregar Mais
+          Resultados</button>
 
         <!-- Secondary Footer -->
         <footer class="footer-secondary">
           <h4 class="footer-secondary-title">MELJAD Marketplace</h4>
-          <p>Seu destino único para os mais recentes produtos de tecnologia e estilo de vida com entrega rápida e confiável.</p>
-          
+          <p>Seu destino único para os mais recentes produtos de tecnologia e estilo de vida com entrega rápida e
+            confiável.</p>
+
           <div class="footer-sec-links">
             <div>
               <h5>EMPRESA</h5>
               <ul>
-                <li><a href="#">Central de Ajuda</a></li>
-                <li><a href="#">Termos de Serviço</a></li>
-                <li><a href="#">Política de Privacidade</a></li>
+                <li><a href="#" onclick="showDevPage('Central de Ajuda')">Central de Ajuda</a></li>
+                <li><a href="#" onclick="showDevPage('Termos de Serviço')">Termos de Serviço</a></li>
+                <li><a href="#" onclick="showDevPage('Política de Privacidade')">Política de Privacidade</a></li>
               </ul>
             </div>
             <div>
@@ -252,19 +270,24 @@
               <ul>
                 <li><a href="#" onclick="navigateTo('dashboard')">Venda no Meljad</a></li>
                 <li><a href="#" onclick="navigateTo('dashboard')">Central do Vendedor</a></li>
-                <li><a href="#">Taxas de Envio</a></li>
+                <li><a href="#" onclick="showDevPage('Taxas de Envio')">Taxas de Envio</a></li>
               </ul>
             </div>
           </div>
 
           <div style="font-weight: 600; margin-bottom: 4px; color: var(--primary-yellow);">MINHA CONTA</div>
-          <ul style="list-style: none; display: flex; flex-direction: column; gap: 4px; opacity: 0.8; margin-bottom: 20px;">
-            <li><a href="#" style="color: white; text-decoration: none;">Meus Pedidos</a></li>
-            <li><a href="#" style="color: white; text-decoration: none;">Configurações</a></li>
-            <li><a href="#" style="color: white; text-decoration: none;">Suporte</a></li>
+          <ul
+            style="list-style: none; display: flex; flex-direction: column; gap: 4px; opacity: 0.8; margin-bottom: 20px;">
+            <li><a href="#" style="color: white; text-decoration: none;" onclick="showDevPage('Meus Pedidos')">Meus
+                Pedidos</a></li>
+            <li><a href="#" style="color: white; text-decoration: none;"
+                onclick="showDevPage('Configurações')">Configurações</a></li>
+            <li><a href="#" style="color: white; text-decoration: none;"
+                onclick="showDevPage('Suporte ao Cliente')">Suporte</a></li>
           </ul>
 
-          <div style="text-align: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 12px; font-size: 9px; opacity: 0.6;">
+          <div
+            style="text-align: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 12px; font-size: 9px; opacity: 0.6;">
             © 2024 MELJAD Marketplace. Todos os direitos reservados.
           </div>
         </footer>
@@ -301,7 +324,8 @@
           </div>
 
           <h2 class="detail-title" id="detail-title">Smartphone Flagship X1 - 512GB Obsidian Black</h2>
-          <p class="detail-description" id="detail-description">Experimente o futuro da tecnologia móvel com nosso processador mais rápido, sistema avançado de câmera tripla e bateria para o dia todo.</p>
+          <p class="detail-description" id="detail-description">Experimente o futuro da tecnologia móvel com nosso
+            processador mais rápido, sistema avançado de câmera tripla e bateria para o dia todo.</p>
 
           <div class="detail-price-box">
             <div class="detail-old-price" id="detail-old-price">R$ 5.490,00</div>
@@ -321,7 +345,8 @@
             <div class="delivery-info-row">
               <span class="material-icons">location_on</span>
               <div>
-                <div class="delivery-title" style="color: var(--accent-blue);" id="delivery-location">Entregar em São Paulo, 01001-000</div>
+                <div class="delivery-title" style="color: var(--accent-blue);" id="delivery-location">Entregar em São
+                  Paulo, 01001-000</div>
               </div>
             </div>
           </div>
@@ -336,10 +361,13 @@
               <span class="material-icons" style="color: var(--text-muted);">storefront</span>
               <div>
                 <span class="seller-name" id="seller-name">Vendido por TechStore</span>
-                <span class="blue-pill-badge" style="font-size: 8px; padding: 1px 4px; background-color: #022C22; color: #00FF66;" id="seller-badge">Vendedor Platinum</span>
+                <span class="blue-pill-badge"
+                  style="font-size: 8px; padding: 1px 4px; background-color: #022C22; color: #00FF66;"
+                  id="seller-badge">Vendedor Platinum</span>
               </div>
             </div>
-            <a href="#" style="color: #00FF66; text-decoration: none; font-weight: bold;" id="seller-store-link">Visitar Loja</a>
+            <a href="#" style="color: #00FF66; text-decoration: none; font-weight: bold;" id="seller-store-link"
+              onclick="showDevPage('Loja do Vendedor')">Visitar Loja</a>
           </div>
         </div>
 
@@ -355,7 +383,8 @@
         <div class="reviews-card">
           <div class="reviews-header">
             <h3 class="reviews-title">Avaliações de Clientes</h3>
-            <a href="#" class="view-all-link" style="font-size: 11px;">Ver todas</a>
+            <a href="#" class="view-all-link" style="font-size: 11px;" onclick="showDevPage('Todas as Avaliações')">Ver
+              todas</a>
           </div>
           <div id="detail-reviews-list">
             <!-- Dynamically populated -->
@@ -372,30 +401,43 @@
 
         <!-- Footer (Secondary type) -->
         <footer class="footer-secondary" style="margin-top: 12px; background: #000000; padding: 20px 16px;">
-          <img src="images/logo.svg" alt="MELJAD Logo" style="height: 36px; width: auto; display: block; margin-bottom: 8px;">
-          <p style="font-size: 10px; opacity: 0.8; line-height: 1.4; margin-bottom: 16px;">O marketplace mais confiável para todas as suas necessidades de eletrônicos e estilo de vida.</p>
+          <img src="images/logo.svg" alt="MELJAD Logo"
+            style="height: 36px; width: auto; display: block; margin-bottom: 8px;">
+          <p style="font-size: 10px; opacity: 0.8; line-height: 1.4; margin-bottom: 16px;">O marketplace mais confiável
+            para todas as suas necessidades de eletrônicos e estilo de vida.</p>
           <div class="footer-sec-links" style="margin-bottom: 8px;">
             <div>
               <h5 style="color: #CBD5E1; font-size: 10px; font-weight: bold;">Atendimento</h5>
-              <ul style="list-style: none; font-size: 10px; opacity: 0.8; display: flex; flex-direction: column; gap: 4px;">
-                <li><a href="#" style="color: white; text-decoration: none;">Central de Ajuda</a></li>
-                <li><a href="#" style="color: white; text-decoration: none;">Meus Pedidos</a></li>
-                <li><a href="#" style="color: white; text-decoration: none;">Devoluções</a></li>
+              <ul
+                style="list-style: none; font-size: 10px; opacity: 0.8; display: flex; flex-direction: column; gap: 4px;">
+                <li><a href="#" style="color: white; text-decoration: none;"
+                    onclick="showDevPage('Central de Ajuda')">Central de Ajuda</a></li>
+                <li><a href="#" style="color: white; text-decoration: none;" onclick="showDevPage('Meus Pedidos')">Meus
+                    Pedidos</a></li>
+                <li><a href="#" style="color: white; text-decoration: none;"
+                    onclick="showDevPage('Devoluções')">Devoluções</a></li>
               </ul>
             </div>
             <div>
               <h5 style="color: #CBD5E1; font-size: 10px; font-weight: bold;">Legal</h5>
-              <ul style="list-style: none; font-size: 10px; opacity: 0.8; display: flex; flex-direction: column; gap: 4px;">
-                <li><a href="#" style="color: white; text-decoration: none;">Termos de Serviço</a></li>
-                <li><a href="#" style="color: white; text-decoration: none;">Política de Privacidade</a></li>
+              <ul
+                style="list-style: none; font-size: 10px; opacity: 0.8; display: flex; flex-direction: column; gap: 4px;">
+                <li><a href="#" style="color: white; text-decoration: none;"
+                    onclick="showDevPage('Termos de Serviço')">Termos de Serviço</a></li>
+                <li><a href="#" style="color: white; text-decoration: none;"
+                    onclick="showDevPage('Política de Privacidade')">Política de Privacidade</a></li>
               </ul>
             </div>
           </div>
           <div style="margin-top: 8px; margin-bottom: 12px;">
             <h5 style="color: #CBD5E1; font-size: 10px; font-weight: bold;">Parceiros</h5>
-            <div style="font-size: 10px; opacity: 0.8;"><a href="#" style="color: white; text-decoration: none;">Venda no Meljad</a> | <a href="#" style="color: white; text-decoration: none;">Afiliados</a></div>
+            <div style="font-size: 10px; opacity: 0.8;"><a href="#" style="color: white; text-decoration: none;"
+                onclick="navigateTo('dashboard')">Venda no Meljad</a> | <a href="#"
+                style="color: white; text-decoration: none;"
+                onclick="showDevPage('Programa de Afiliados')">Afiliados</a></div>
           </div>
-          <div style="text-align: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px; font-size: 8px; opacity: 0.6;">
+          <div
+            style="text-align: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px; font-size: 8px; opacity: 0.6;">
             © 2024 MELJAD Marketplace. Todos os direitos reservados.
           </div>
         </footer>
@@ -416,7 +458,8 @@
           <span class="material-icons">verified_user</span>
           <div class="warranty-text">
             <h5>Garantia Segura MELJAD</h5>
-            <p>Seus itens estão protegidos. Pagamento seguro e garantia de reembolso de 30 dias inclusos em cada compra.</p>
+            <p>Seus itens estão protegidos. Pagamento seguro e garantia de reembolso de 30 dias inclusos em cada compra.
+            </p>
           </div>
         </div>
 
@@ -445,7 +488,7 @@
           <button class="btn-action-yellow" id="btn-add-product-modal-trigger">
             <span class="material-icons" style="font-size: 16px;">add</span> Adicionar Produto
           </button>
-          <button class="btn-action-white">
+          <button class="btn-action-white" onclick="showDevPage('Relatórios de Vendas')">
             <span class="material-icons" style="font-size: 16px;">bar_chart</span> Ver Relatórios
           </button>
         </div>
@@ -499,7 +542,7 @@
         <div class="orders-section">
           <div class="orders-header">
             <h3 class="orders-title">Pedidos Recentes</h3>
-            <a href="#" class="view-all-link">Ver Todos os Pedidos</a>
+            <a href="#" class="view-all-link" onclick="showDevPage('Gerenciamento de Pedidos')">Ver Todos os Pedidos</a>
           </div>
           <table class="orders-table">
             <thead>
@@ -518,7 +561,7 @@
         <!-- Trends / Campaign -->
         <div class="trends-section">
           <h3 class="trends-title">Tendências na Loja</h3>
-          
+
           <div class="campaign-card">
             <div class="campaign-name">Desempenho da Campanha</div>
             <div class="campaign-headline">Mega Promoção de Verão está ativa!</div>
@@ -526,7 +569,8 @@
               <span class="material-icons" style="font-size: 14px;">people</span>
               <span>4.2k visitantes ativos</span>
             </div>
-            <button class="btn-manage-campaign">Gerenciar Campanha</button>
+            <button class="btn-manage-campaign" onclick="showDevPage('Gerenciamento de Campanhas')">Gerenciar
+              Campanha</button>
           </div>
 
           <div class="insights-card">
@@ -539,27 +583,142 @@
 
         <!-- Simple Dashboard Footer -->
         <footer class="footer-secondary" style="background: #000000; padding: 20px 16px;">
-          <img src="images/logo.svg" alt="MELJAD Logo" style="height: 32px; width: auto; display: block; margin-bottom: 8px;">
-          <p style="opacity: 0.7; font-size: 10px; margin-bottom: 16px;">Mercado Global para Produtos de Qualidade. Negocie, Compre e Cresça conosco.</p>
+          <img src="images/logo.svg" alt="MELJAD Logo"
+            style="height: 32px; width: auto; display: block; margin-bottom: 8px;">
+          <p style="opacity: 0.7; font-size: 10px; margin-bottom: 16px;">Mercado Global para Produtos de Qualidade.
+            Negocie, Compre e Cresça conosco.</p>
           <div class="footer-sec-links" style="grid-template-columns: 1fr 1fr; margin-bottom: 12px;">
             <div>
               <ul style="list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 10px;">
-                <li><a href="#" style="color: white; text-decoration: none; opacity: 0.7;">Central de Ajuda</a></li>
-                <li><a href="#" style="color: white; text-decoration: none; opacity: 0.7;">Política de Privacidade</a></li>
-                <li><a href="#" style="color: white; text-decoration: none; opacity: 0.7; font-weight: bold; color: var(--primary-yellow);">Venda no Meljad</a></li>
+                <li><a href="#" style="color: white; text-decoration: none; opacity: 0.7;"
+                    onclick="showDevPage('Central de Ajuda')">Central de Ajuda</a></li>
+                <li><a href="#" style="color: white; text-decoration: none; opacity: 0.7;"
+                    onclick="showDevPage('Política de Privacidade')">Política de Privacidade</a></li>
+                <li><a href="#"
+                    style="color: white; text-decoration: none; opacity: 0.7; font-weight: bold; color: var(--primary-yellow);"
+                    onclick="navigateTo('dashboard')">Venda no Meljad</a></li>
               </ul>
             </div>
             <div>
               <ul style="list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 10px;">
-                <li><a href="#" style="color: white; text-decoration: none; opacity: 0.7;">Termos de Serviço</a></li>
-                <li><a href="#" style="color: white; text-decoration: none; opacity: 0.7;">Meus Pedidos</a></li>
+                <li><a href="#" style="color: white; text-decoration: none; opacity: 0.7;"
+                    onclick="showDevPage('Termos de Serviço')">Termos de Serviço</a></li>
+                <li><a href="#" style="color: white; text-decoration: none; opacity: 0.7;"
+                    onclick="showDevPage('Meus Pedidos')">Meus Pedidos</a></li>
               </ul>
             </div>
           </div>
+          <div
+            style="text-align: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 12px; font-size: 8px; opacity: 0.6;">
+            © 2024 MELJAD Marketplace. Todos os direitos reservados.
+          </div>
+        </footer>
+      </section>
+
+      <!-- ================= SCREEN 7: OFERTAS ================= -->
+      <section id="screen-offers" class="screen">
+        <!-- Flash Sale Hero Banner -->
+        <div class="offers-hero-banner">
+          <div class="offers-hero-content">
+            <span class="offers-hero-badge">🔥 PROMOÇÃO RELÂMPAGO</span>
+            <h2 class="offers-hero-title">Ofertas do Dia</h2>
+            <p class="offers-hero-desc">Descontos imperdíveis por tempo limitado. Não perca!</p>
+            <div class="offers-hero-timer">
+              <span class="material-icons" style="font-size: 16px;">schedule</span>
+              <span id="offers-countdown-timer">Termina em 05:22:17</span>
+            </div>
+          </div>
+          <div class="offers-hero-glow"></div>
+        </div>
+
+        <!-- Offers List -->
+        <div class="offers-full-section">
+          <div class="offers-full-header">
+            <h3 class="offers-full-title">
+              <span class="material-icons" style="font-size: 18px; color: #EF4444;">local_fire_department</span>
+              Ofertas Quentes
+            </h3>
+            <span class="offers-count-badge" id="offers-total-count">3 ofertas</span>
+          </div>
+          <div class="offers-full-list" id="offers-full-list">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <!-- Cupom Banner -->
+        <div class="offers-coupon-banner">
+          <div class="coupon-left">
+            <span class="material-icons" style="font-size: 28px; color: #00FF66;">confirmation_number</span>
+          </div>
+          <div class="coupon-center">
+            <span class="coupon-title">Cupom MELJAD10</span>
+            <span class="coupon-desc">10% OFF extra em compras acima de R$500</span>
+          </div>
+          <button class="coupon-copy-btn" id="coupon-copy-btn">Copiar</button>
+        </div>
+
+        <!-- Sponsored Offers -->
+        <div class="offers-full-section">
+          <div class="offers-full-header">
+            <h3 class="offers-full-title">
+              <span class="material-icons" style="font-size: 18px; color: #00FF66;">stars</span>
+              Recomendados
+            </h3>
+            <span class="product-badge-green" style="position: static; font-size: 8px;">PATROCINADOS</span>
+          </div>
+          <div class="offers-full-list" id="offers-sponsored-full-list">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <!-- Bottom CTA -->
+        <div class="offers-bottom-cta">
+          <span class="material-icons" style="font-size: 32px; color: #00FF66; margin-bottom: 8px;">notifications_active</span>
+          <h4>Não perca nenhuma oferta!</h4>
+          <p>Ative as notificações para receber alertas de novas promoções em primeira mão.</p>
+          <button class="offers-notify-btn" id="offers-notify-btn">
+            <span class="material-icons" style="font-size: 16px;">notifications</span>
+            Ativar Notificações
+          </button>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer-secondary" style="background: #000000; padding: 20px 16px;">
+          <img src="images/logo.svg" alt="MELJAD Logo" style="height: 32px; width: auto; display: block; margin-bottom: 8px;">
+          <p style="opacity: 0.7; font-size: 10px; margin-bottom: 16px;">As melhores ofertas e descontos do marketplace MELJAD.</p>
           <div style="text-align: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 12px; font-size: 8px; opacity: 0.6;">
             © 2024 MELJAD Marketplace. Todos os direitos reservados.
           </div>
         </footer>
+      </section>
+
+      <!-- ================= SCREEN 6: EM DESENVOLVIMENTO ================= -->
+      <section id="screen-dev" class="screen">
+        <div class="dev-screen-container">
+          <div class="dev-icon-wrapper">
+            <div class="dev-icon-ring">
+              <span class="material-icons dev-icon-main">construction</span>
+            </div>
+            <div class="dev-pulse-ring"></div>
+          </div>
+          <h2 class="dev-title">Em Desenvolvimento</h2>
+          <p class="dev-subtitle" id="dev-feature-name">Esta funcionalidade está sendo desenvolvida</p>
+          <p class="dev-description">Nossa equipe está trabalhando para trazer esta funcionalidade incrível para você.
+            Fique ligado para atualizações!</p>
+          <div class="dev-progress-bar">
+            <div class="dev-progress-fill"></div>
+          </div>
+          <span class="dev-progress-label">Progresso estimado: 67%</span>
+          <button class="dev-back-btn" onclick="navigateTo('home')">
+            <span class="material-icons" style="font-size: 18px;">arrow_back</span>
+            Voltar ao Início
+          </button>
+          <div class="dev-chips">
+            <span class="dev-chip"><span class="material-icons" style="font-size: 14px;">schedule</span> Em breve</span>
+            <span class="dev-chip"><span class="material-icons" style="font-size: 14px;">notifications_active</span> Me
+              avise</span>
+          </div>
+        </div>
       </section>
 
     </main>
@@ -574,7 +733,7 @@
         <span class="material-icons">grid_view</span>
         <span>Categorias</span>
       </button>
-      <button class="nav-tab" id="nav-offers" onclick="navigateTo('offers-redirect')">
+      <button class="nav-tab" id="nav-offers" onclick="navigateTo('offers')">
         <span class="material-icons">local_offer</span>
         <span>Ofertas</span>
       </button>
@@ -623,4 +782,5 @@
   <script src="js/mockData.js"></script>
   <script src="js/app.js"></script>
 </body>
+
 </html>
