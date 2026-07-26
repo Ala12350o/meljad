@@ -1,1385 +1,1374 @@
-// MELJAD Marketplace - Frontend Logic
+// MELJAD Platform — Complete Multi-Role Application Logic
 document.addEventListener("DOMContentLoaded", () => {
-  // Global State
+  // ═══ GLOBAL STATE ═══
   let state = {
-    currentScreen: "home",
+    currentRole: "consumer",
+    currentScreen: "login",
     cart: [...MOCK_DATA.initialCart],
     products: [...MOCK_DATA.searchProducts],
     activeProduct: { ...MOCK_DATA.productDetails },
     categories: [...MOCK_DATA.categories],
-    dashboard: { ...MOCK_DATA.dashboard },
-    sponsored: [...(MOCK_DATA.sponsoredProducts || [])]
+    selectedRole: "consumer"
   };
 
-  // Load state from local storage if exists
-  const savedState = localStorage.getItem("meljad_state");
-  if (savedState) {
-    try {
-      const parsed = JSON.parse(savedState);
-      state = { ...state, ...parsed };
-    } catch(e) {
-      console.error("Error parsing saved state", e);
+  // ═══ ROLE CONFIGURATIONS ═══
+  const roleConfigs = {
+    consumer: {
+      label: "Consumidor",
+      homeScreen: "consumer-home",
+      nav: [
+        { id: "consumer-home", icon: "home", label: "Início" },
+        { id: "consumer-search", icon: "search", label: "Buscar" },
+        { id: "consumer-cart", icon: "shopping_bag", label: "Carrinho" },
+        { id: "consumer-favorites", icon: "favorite", label: "Favoritos" },
+        { id: "consumer-profile", icon: "person", label: "Perfil" }
+      ],
+      sidebar: [
+        { screen: "consumer-home", icon: "home", label: "Início" },
+        { screen: "consumer-categories", icon: "grid_view", label: "Categorias" },
+        { screen: "consumer-history", icon: "shopping_bag", label: "Meus Pedidos" },
+        { screen: "consumer-favorites", icon: "favorite", label: "Favoritos" },
+        { screen: "consumer-notifications", icon: "notifications", label: "Notificações" },
+        { screen: "consumer-chat", icon: "chat", label: "Mensagens" },
+        { divider: true },
+        { screen: "consumer-profile", icon: "person", label: "Meu Perfil" }
+      ],
+      showCart: true,
+      showNotifications: true
+    },
+    merchant: {
+      label: "Comerciante",
+      homeScreen: "merchant-dashboard",
+      nav: [
+        { id: "merchant-dashboard", icon: "dashboard", label: "Painel" },
+        { id: "merchant-products", icon: "inventory_2", label: "Produtos" },
+        { id: "merchant-orders", icon: "receipt", label: "Pedidos" },
+        { id: "merchant-chat", icon: "chat", label: "Chat" },
+        { id: "merchant-profile", icon: "storefront", label: "Loja" }
+      ],
+      sidebar: [
+        { screen: "merchant-dashboard", icon: "dashboard", label: "Dashboard" },
+        { screen: "merchant-store", icon: "edit", label: "Cadastro da Loja" },
+        { screen: "merchant-products", icon: "inventory_2", label: "Produtos" },
+        { screen: "merchant-stock", icon: "warehouse", label: "Estoque" },
+        { screen: "merchant-orders", icon: "receipt", label: "Pedidos" },
+        { screen: "merchant-finance", icon: "payments", label: "Financeiro" },
+        { screen: "merchant-reports", icon: "bar_chart", label: "Relatórios" },
+        { screen: "merchant-promos", icon: "local_offer", label: "Promoções" },
+        { divider: true },
+        { screen: "merchant-chat", icon: "chat", label: "Chat Clientes" },
+        { screen: "merchant-chat-meljad", icon: "support_agent", label: "Chat MELJAD" },
+        { screen: "merchant-profile", icon: "storefront", label: "Perfil da Loja" }
+      ],
+      showCart: false,
+      showNotifications: true
+    },
+    driver: {
+      label: "Entregador",
+      homeScreen: "driver-dashboard",
+      nav: [
+        { id: "driver-dashboard", icon: "dashboard", label: "Painel" },
+        { id: "driver-deliveries", icon: "list_alt", label: "Entregas" },
+        { id: "driver-routes", icon: "map", label: "Mapa" },
+        { id: "driver-earnings", icon: "payments", label: "Ganhos" },
+        { id: "driver-profile", icon: "person", label: "Perfil" }
+      ],
+      sidebar: [
+        { screen: "driver-dashboard", icon: "dashboard", label: "Dashboard" },
+        { screen: "driver-deliveries", icon: "list_alt", label: "Entregas" },
+        { screen: "driver-schedule", icon: "calendar_today", label: "Agendamento" },
+        { screen: "driver-routes", icon: "map", label: "Rotas / Mapa" },
+        { screen: "driver-history", icon: "history", label: "Histórico" },
+        { screen: "driver-earnings", icon: "payments", label: "Ganhos" },
+        { divider: true },
+        { screen: "driver-chat", icon: "support_agent", label: "Chat Suporte" },
+        { screen: "driver-profile", icon: "person", label: "Perfil" }
+      ],
+      showCart: false,
+      showNotifications: true
+    },
+    support: {
+      label: "Suporte",
+      homeScreen: "support-dashboard",
+      nav: [
+        { id: "support-dashboard", icon: "dashboard", label: "Painel" },
+        { id: "support-tickets", icon: "confirmation_number", label: "Chamados" },
+        { id: "support-chat", icon: "chat", label: "Chat" },
+        { id: "support-reports", icon: "bar_chart", label: "Relatórios" },
+        { id: "support-profile", icon: "person", label: "Perfil" }
+      ],
+      sidebar: [
+        { screen: "support-dashboard", icon: "dashboard", label: "Dashboard" },
+        { screen: "support-tickets", icon: "confirmation_number", label: "Chamados" },
+        { screen: "support-customer", icon: "person", label: "Atend. Clientes" },
+        { screen: "support-merchant", icon: "storefront", label: "Atend. Comerciantes" },
+        { screen: "support-driver", icon: "local_shipping", label: "Atend. Entregadores" },
+        { screen: "support-history", icon: "history", label: "Histórico" },
+        { screen: "support-reports", icon: "bar_chart", label: "Relatórios" },
+        { divider: true },
+        { screen: "support-chat", icon: "chat", label: "Chat Equipe" },
+        { screen: "support-profile", icon: "person", label: "Perfil" }
+      ],
+      showCart: false,
+      showNotifications: true
+    },
+    admin: {
+      label: "Admin MELJAD",
+      homeScreen: "admin-dashboard",
+      nav: [
+        { id: "admin-dashboard", icon: "dashboard", label: "Painel" },
+        { id: "admin-users", icon: "people", label: "Usuários" },
+        { id: "admin-finance", icon: "payments", label: "Finanças" },
+        { id: "admin-chat", icon: "chat", label: "Chat" },
+        { id: "admin-settings", icon: "settings", label: "Config" }
+      ],
+      sidebar: [
+        { screen: "admin-dashboard", icon: "dashboard", label: "Dashboard" },
+        { screen: "admin-users", icon: "people", label: "Usuários" },
+        { screen: "admin-merchants", icon: "storefront", label: "Comerciantes" },
+        { screen: "admin-drivers", icon: "local_shipping", label: "Entregadores" },
+        { screen: "admin-support", icon: "headset_mic", label: "Suporte" },
+        { screen: "admin-approvals", icon: "how_to_reg", label: "Aprovações" },
+        { screen: "admin-products", icon: "inventory_2", label: "Produtos" },
+        { divider: true },
+        { screen: "admin-finance", icon: "payments", label: "Financeiro" },
+        { screen: "admin-reports", icon: "bar_chart", label: "Relatórios" },
+        { screen: "admin-messages", icon: "email", label: "Mensagens" },
+        { screen: "admin-chat", icon: "chat", label: "Chat MELJAD" },
+        { screen: "admin-settings", icon: "settings", label: "Configurações" }
+      ],
+      showCart: false,
+      showNotifications: true
     }
-  }
-
-  function saveState() {
-    localStorage.setItem("meljad_state", JSON.stringify(state));
-  }
-
-  // Selectors
-  const screens = {
-    home: document.getElementById("screen-home"),
-    categories: document.getElementById("screen-categories"),
-    details: document.getElementById("screen-details"),
-    cart: document.getElementById("screen-cart"),
-    dashboard: document.getElementById("screen-dashboard"),
-    offers: document.getElementById("screen-offers"),
-    dev: document.getElementById("screen-dev")
   };
 
-  const headers = {
-    home: document.getElementById("app-header-home"),
-    standard: document.getElementById("app-header-standard"),
-    userIcon: document.getElementById("header-user-icon"),
-    notificationIcon: document.getElementById("header-notification-icon")
-  };
+  // ═══ DOM REFS ═══
+  const bottomNav = document.getElementById("bottom-nav");
+  const headerRoleBadge = document.getElementById("header-role-badge");
+  const headerCartBtn = document.getElementById("header-cart-btn");
+  const headerNotifBtn = document.getElementById("header-notifications-btn");
+  const sidebarMenu = document.getElementById("sidebar-menu-items");
 
-  const navTabs = {
-    home: document.getElementById("nav-home"),
-    categories: document.getElementById("nav-categories"),
-    offers: document.getElementById("nav-offers"),
-    cart: document.getElementById("nav-cart"),
-    dashboard: document.getElementById("nav-dashboard")
-  };
-
-  // Initialize App
+  // ═══ INIT ═══
   function init() {
-    setupEventListeners();
+    setupLoginListeners();
+    setupSidebar();
+    setupModals();
+    setupChatInputs();
     startCountdown();
-    updateCartBadges();
-    renderHome();
-    renderCategories();
-    renderProductDetails(state.activeProduct);
-    renderCart();
-    renderDashboard();
-    renderOffers();
   }
 
-  // Navigation Logic
-  window.navigateTo = function(screenId) {
-    state.currentScreen = screenId;
-    navigateToScreen(screenId);
-  };
+  // ═══ LOGIN ═══
+  function setupLoginListeners() {
+    // Tab switching
+    document.querySelectorAll(".login-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".login-tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        const target = tab.dataset.tab;
+        document.querySelectorAll(".login-form-panel").forEach(p => p.classList.remove("active"));
+        document.getElementById(target + "-form").classList.add("active");
+      });
+    });
 
-  // Show "Em Desenvolvimento" page with feature name
-  window.showDevPage = function(featureName) {
-    const featureLabel = document.getElementById("dev-feature-name");
-    if (featureLabel) {
-      featureLabel.textContent = `"${featureName}" está em desenvolvimento`;
-    }
-    state.currentScreen = "dev";
-    navigateToScreen("dev");
-  };
+    // Role selection
+    document.querySelectorAll(".role-option").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".role-option").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.selectedRole = btn.dataset.role;
+      });
+    });
 
-  function navigateToScreen(screenId) {
-    // Hide all screens
-    Object.values(screens).forEach(screen => screen.classList.remove("active"));
-    
-    // Show target screen
-    if (screens[screenId]) {
-      screens[screenId].classList.add("active");
-    }
+    // Login button
+    document.getElementById("btn-login").addEventListener("click", () => {
+      state.currentRole = state.selectedRole;
+      const config = roleConfigs[state.currentRole];
+      setupRoleUI(config);
+      navigateTo(config.homeScreen);
+      renderAllScreens();
+    });
+  }
 
-    // Toggle Header styles
-    if (screenId === "home") {
-      headers.home.style.display = "flex";
-      headers.standard.style.display = "none";
-    } else {
-      headers.home.style.display = "none";
-      headers.standard.style.display = "flex";
-      
-      // Customize header icons based on screen
-      if (screenId === "dashboard") {
-        headers.userIcon.style.display = "none";
-        headers.notificationIcon.style.display = "flex";
-      } else if (screenId === "details") {
-        headers.userIcon.style.display = "flex";
-        headers.notificationIcon.style.display = "none";
+  // ═══ ROLE UI SETUP ═══
+  function setupRoleUI(config) {
+    // Header
+    headerRoleBadge.textContent = config.label;
+    headerCartBtn.style.display = config.showCart ? "flex" : "none";
+    headerNotifBtn.style.display = config.showNotifications ? "flex" : "none";
+    if (config.showCart) updateCartBadge();
+
+    // Bottom Nav
+    bottomNav.innerHTML = "";
+    config.nav.forEach(item => {
+      const btn = document.createElement("button");
+      btn.className = "nav-tab";
+      btn.id = "nav-" + item.id;
+      btn.onclick = () => navigateTo(item.id);
+      btn.innerHTML = `<span class="material-icons">${item.icon}</span><span>${item.label}</span>`;
+      bottomNav.appendChild(btn);
+    });
+
+    // Sidebar
+    sidebarMenu.innerHTML = "";
+    config.sidebar.forEach(item => {
+      if (item.divider) {
+        const div = document.createElement("div");
+        div.className = "sidebar-divider";
+        sidebarMenu.appendChild(div);
       } else {
-        headers.userIcon.style.display = "none";
-        headers.notificationIcon.style.display = "none";
+        const link = document.createElement("a");
+        link.className = "sidebar-link";
+        link.href = "#";
+        link.innerHTML = `<span class="material-icons">${item.icon}</span> ${item.label}`;
+        link.onclick = (e) => {
+          e.preventDefault();
+          navigateTo(item.screen);
+          closeSidebar();
+        };
+        sidebarMenu.appendChild(link);
+      }
+    });
+    // Add logout
+    const logoutDiv = document.createElement("div");
+    logoutDiv.className = "sidebar-divider";
+    sidebarMenu.appendChild(logoutDiv);
+    const logoutLink = document.createElement("a");
+    logoutLink.className = "sidebar-link";
+    logoutLink.href = "#";
+    logoutLink.style.color = "#EF4444";
+    logoutLink.innerHTML = `<span class="material-icons">logout</span> Sair`;
+    logoutLink.onclick = (e) => { e.preventDefault(); closeSidebar(); navigateTo("login"); };
+    sidebarMenu.appendChild(logoutLink);
+  }
+
+  // ═══ NAVIGATION ═══
+  window.navigateTo = function(screenId) {
+    // Handle login screen specially
+    if (screenId === "login") {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById("screen-login").classList.add("active");
+      document.getElementById("app-header").style.display = "none";
+      bottomNav.style.display = "none";
+      state.currentScreen = "login";
+      return;
+    }
+
+    // Show header and nav
+    document.getElementById("app-header").style.display = "flex";
+    bottomNav.style.display = "flex";
+
+    // Hide all screens, show target
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    const target = document.getElementById("screen-" + screenId);
+    if (target) {
+      target.classList.add("active");
+    }
+
+    // Update bottom nav active state
+    document.querySelectorAll(".nav-tab").forEach(t => t.classList.remove("active"));
+    const navBtn = document.getElementById("nav-" + screenId);
+    if (navBtn) {
+      navBtn.classList.add("active");
+    } else {
+      // Find parent nav that best matches
+      const config = roleConfigs[state.currentRole];
+      if (config) {
+        const prefix = screenId.split("-").slice(0, -1).join("-");
+        config.nav.forEach(n => {
+          if (screenId.startsWith(n.id.split("-").slice(0, -1).join("-"))) {
+            const nb = document.getElementById("nav-" + n.id);
+            // Keep first nav tab active as fallback
+          }
+        });
       }
     }
 
-    // Update bottom nav state
-    Object.values(navTabs).forEach(tab => tab.classList.remove("active"));
-    
-    // Map offers redirect/categories screen tab
-    if (screenId === "home") navTabs.home.classList.add("active");
-    else if (screenId === "categories") navTabs.categories.classList.add("active");
-    else if (screenId === "offers") navTabs.offers.classList.add("active");
-    else if (screenId === "cart") navTabs.cart.classList.add("active");
-    else if (screenId === "dashboard") navTabs.dashboard.classList.add("active");
-    
-    // Scroll to top of content
-    document.querySelector(".screen-content").scrollTop = 0;
+    state.currentScreen = screenId;
+    document.getElementById("screen-content").scrollTop = 0;
+  };
+
+  window.closeModal = function(id) {
+    document.getElementById(id).classList.remove("active");
+  };
+
+  // ═══ SIDEBAR ═══
+  function setupSidebar() {
+    const sidebar = document.getElementById("app-sidebar");
+    const overlay = document.getElementById("sidebar-overlay");
+    const openBtn = document.getElementById("btn-open-sidebar");
+    const closeBtn = document.getElementById("close-sidebar-btn");
+
+    openBtn.addEventListener("click", () => {
+      sidebar.classList.add("active");
+      overlay.classList.add("active");
+    });
+
+    closeBtn.addEventListener("click", closeSidebar);
+    overlay.addEventListener("click", closeSidebar);
   }
 
-  // Timer Countdown logic (Ofertas do Dia)
-  function startCountdown() {
-    let hours = 5;
-    let minutes = 22;
-    let seconds = 17;
+  function closeSidebar() {
+    document.getElementById("app-sidebar").classList.remove("active");
+    document.getElementById("sidebar-overlay").classList.remove("active");
+  }
 
-    const timerElement = document.getElementById("countdown-timer");
+  // ═══ MODALS ═══
+  function setupModals() {
+    // Add Product Modal
+    const addBtns = [
+      document.getElementById("btn-add-product-modal-trigger"),
+      document.getElementById("btn-add-product-trigger2")
+    ];
+    addBtns.forEach(btn => {
+      if (btn) btn.addEventListener("click", () => {
+        document.getElementById("add-product-modal").classList.add("active");
+      });
+    });
 
-    const interval = setInterval(() => {
-      seconds--;
-      if (seconds < 0) {
-        seconds = 59;
-        minutes--;
-        if (minutes < 0) {
-          minutes = 59;
-          hours--;
-          if (hours < 0) {
-            clearInterval(interval);
-            timerElement.textContent = "Oferta Expirada";
-            return;
-          }
+    const cancelBtn = document.getElementById("btn-add-product-cancel");
+    if (cancelBtn) cancelBtn.addEventListener("click", () => {
+      document.getElementById("add-product-modal").classList.remove("active");
+    });
+
+    const saveBtn = document.getElementById("btn-add-product-save");
+    if (saveBtn) saveBtn.addEventListener("click", () => {
+      document.getElementById("add-product-modal").classList.remove("active");
+      showToast("Produto adicionado com sucesso!");
+    });
+
+    // Payment confirmation
+    const payBtn = document.getElementById("btn-confirm-payment");
+    if (payBtn) payBtn.addEventListener("click", () => {
+      document.getElementById("payment-success-modal").classList.add("active");
+    });
+
+    // Add to cart
+    const addCartBtn = document.getElementById("btn-add-cart-trigger");
+    if (addCartBtn) addCartBtn.addEventListener("click", () => {
+      showToast("Produto adicionado ao carrinho!");
+      state.cart.push({
+        id: "new-" + Date.now(), name: state.activeProduct.name,
+        subtitle: "", badge: null, badgeClass: null,
+        image: state.activeProduct.images[0],
+        price: state.activeProduct.price, quantity: 1
+      });
+      updateCartBadge();
+    });
+
+    // Payment method selection
+    document.querySelectorAll(".payment-method-option").forEach(opt => {
+      opt.addEventListener("click", () => {
+        document.querySelectorAll(".payment-method-option").forEach(o => o.classList.remove("selected"));
+        opt.classList.add("selected");
+        opt.querySelector("input").checked = true;
+      });
+    });
+
+    // Toggle switches
+    document.querySelectorAll(".toggle-switch").forEach(toggle => {
+      toggle.addEventListener("click", () => {
+        toggle.classList.toggle("active");
+        if (toggle.id === "theme-toggle") {
+          document.body.classList.toggle("light-mode", !toggle.classList.contains("active"));
         }
-      }
+      });
+    });
 
-      const hStr = hours.toString().padStart(2, "0");
-      const mStr = minutes.toString().padStart(2, "0");
-      const sStr = seconds.toString().padStart(2, "0");
-      timerElement.textContent = `Termina em ${hStr}:${mStr}:${sStr}`;
+    // Driver online toggle
+    const driverToggle = document.getElementById("driver-online-toggle");
+    if (driverToggle) driverToggle.addEventListener("click", () => {
+      driverToggle.classList.toggle("active");
+      if (driverToggle.classList.contains("active")) {
+        driverToggle.innerHTML = '<span class="material-icons" style="font-size:14px;">circle</span> Online';
+      } else {
+        driverToggle.innerHTML = '<span class="material-icons" style="font-size:14px;">circle</span> Offline';
+      }
+    });
+
+    // Schedule slots
+    document.addEventListener("click", (e) => {
+      if (e.target.classList.contains("schedule-slot")) {
+        e.target.classList.toggle("active");
+      }
+    });
+
+    // Filter pills
+    document.addEventListener("click", (e) => {
+      if (e.target.classList.contains("filter-pill")) {
+        const row = e.target.parentElement;
+        row.querySelectorAll(".filter-pill").forEach(p => p.classList.remove("active"));
+        e.target.classList.add("active");
+      }
+    });
+
+    // Approval buttons
+    document.addEventListener("click", (e) => {
+      if (e.target.classList.contains("btn-approve")) {
+        const card = e.target.closest(".approval-card");
+        if (card) { card.style.opacity = "0.5"; showToast("Cadastro aprovado!"); }
+      }
+      if (e.target.classList.contains("btn-deny")) {
+        const card = e.target.closest(".approval-card");
+        if (card) { card.style.opacity = "0.3"; showToast("Cadastro recusado."); }
+      }
+    });
+  }
+
+  // ═══ CHAT INPUTS ═══
+  function setupChatInputs() {
+    const sendChat = (inputId, containerId) => {
+      const input = document.getElementById(inputId);
+      const container = document.getElementById(containerId);
+      if (!input || !container) return;
+
+      const send = () => {
+        const text = input.value.trim();
+        if (!text) return;
+        const msg = document.createElement("div");
+        msg.className = "chat-msg sent";
+        const now = new Date();
+        msg.innerHTML = `<div class="chat-msg-bubble"><p>${text}</p><span class="chat-msg-time">${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}</span></div>`;
+        container.appendChild(msg);
+        input.value = "";
+        container.scrollTop = container.scrollHeight;
+
+        // Auto reply after 1s
+        setTimeout(() => {
+          const reply = document.createElement("div");
+          reply.className = "chat-msg received";
+          reply.innerHTML = `<div class="chat-msg-avatar">M</div><div class="chat-msg-bubble"><p>Obrigado pela mensagem! Estamos analisando. 😊</p><span class="chat-msg-time">${now.getHours()}:${String(now.getMinutes() + 1).padStart(2, '0')}</span></div>`;
+          container.appendChild(reply);
+          container.scrollTop = container.scrollHeight;
+        }, 1000);
+      };
+
+      input.addEventListener("keypress", (e) => { if (e.key === "Enter") send(); });
+      const sendBtn = input.parentElement.querySelector(".chat-send-btn");
+      if (sendBtn) sendBtn.addEventListener("click", send);
+    };
+
+    sendChat("consumer-chat-input", "consumer-chat-messages");
+  }
+
+  // ═══ TOAST ═══
+  function showToast(message) {
+    const toast = document.getElementById("app-toast");
+    document.getElementById("toast-text").textContent = message;
+    toast.classList.add("active");
+    setTimeout(() => toast.classList.remove("active"), 2500);
+  }
+
+  // ═══ COUNTDOWN ═══
+  function startCountdown() {
+    let h = 5, m = 22, s = 17;
+    const el = document.getElementById("countdown-timer");
+    if (!el) return;
+    setInterval(() => {
+      s--;
+      if (s < 0) { s = 59; m--; }
+      if (m < 0) { m = 59; h--; }
+      if (h < 0) { el.textContent = "Oferta Expirada"; return; }
+      el.textContent = `Termina em ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
     }, 1000);
   }
 
-  // Update Cart Badge counts on headers
-  function updateCartBadges() {
-    const totalItems = state.cart.reduce((sum, item) => sum + item.quantity, 0);
-    document.getElementById("cart-badge-count-home").textContent = totalItems;
-    document.getElementById("cart-badge-count-standard").textContent = totalItems;
+  // ═══ CART BADGE ═══
+  function updateCartBadge() {
+    const total = state.cart.reduce((s, i) => s + i.quantity, 0);
+    const badge = document.getElementById("cart-badge-count");
+    if (badge) badge.textContent = total;
   }
 
-  // --- SCREEN 1: HOME RENDERING ---
-  function renderHome() {
-    // Populate Categories
-    const categoriesContainer = document.getElementById("home-categories-list");
-    categoriesContainer.innerHTML = "";
-    
-    state.categories.forEach(cat => {
-      const card = document.createElement("div");
-      card.className = "category-card";
-      card.onclick = () => {
-        const searchInput = document.getElementById("category-search-input");
-        if (searchInput) searchInput.value = cat.name;
-        window.navigateTo("categories");
-        renderCategories(cat.id);
-      };
-      
-      card.innerHTML = `
-        <div class="category-icon-box">
-          <span class="material-icons">${cat.icon}</span>
-        </div>
-        <span class="category-name">${cat.name}</span>
-      `;
-      categoriesContainer.appendChild(card);
-    });
+  // ═══ RENDER ALL SCREENS ═══
+  function renderAllScreens() {
+    renderConsumerHome();
+    renderConsumerSearch();
+    renderConsumerCategories();
+    renderConsumerDetails();
+    renderConsumerCompare();
+    renderConsumerCart();
+    renderConsumerFavorites();
+    renderConsumerHistory();
+    renderConsumerReviews();
+    renderConsumerNotifications();
+    renderConsumerChat();
+    renderMerchantDashboard();
+    renderMerchantProducts();
+    renderMerchantStock();
+    renderMerchantOrders();
+    renderMerchantFinance();
+    renderMerchantReports();
+    renderMerchantPromos();
+    renderMerchantCustomerChats();
+    renderDriverDashboard();
+    renderDriverDeliveries();
+    renderDriverSchedule();
+    renderDriverHistory();
+    renderDriverEarnings();
+    renderSupportDashboard();
+    renderSupportTickets();
+    renderSupportServiceTickets();
+    renderSupportHistory();
+    renderSupportTeamChat();
+    renderAdminDashboard();
+    renderAdminUsers();
+    renderAdminMerchants();
+    renderAdminDrivers();
+    renderAdminApprovals();
+    renderAdminProducts();
+    renderAdminFinance();
+    renderAdminChat();
+    renderAdminMessages();
+  }
 
-    // Populate Daily Offers
+  // ═══ HELPERS ═══
+  function formatCurrency(val) {
+    return `R$ ${val.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  }
+
+  function createStars(rating) {
+    let html = '';
+    for (let i = 1; i <= 5; i++) {
+      html += `<span class="material-icons" style="font-size:12px;color:#FFB800;">${i <= rating ? 'star' : 'star_border'}</span>`;
+    }
+    return html;
+  }
+
+  function renderBarChart(containerId, data, labels, maxVal) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    const max = maxVal || Math.max(...data);
+    container.innerHTML = data.map((val, i) => {
+      const pct = (val / max) * 100;
+      return `<div class="bar-col"><div class="bar-value">${typeof val === 'number' && val >= 1000 ? (val/1000).toFixed(0) + 'K' : val}</div><div class="bar-fill" style="height:${pct}%;"></div><div class="bar-label">${labels[i]}</div></div>`;
+    }).join('');
+  }
+
+  // ═══ CONSUMER RENDERS ═══
+  function renderConsumerHome() {
+    // Categories
+    const catContainer = document.getElementById("home-categories-list");
+    if (!catContainer) return;
+    catContainer.innerHTML = state.categories.map(c => `
+      <div class="category-card" onclick="navigateTo('consumer-categories')">
+        <div class="category-icon-box"><span class="material-icons">${c.icon}</span></div>
+        <span class="category-name">${c.name}</span>
+      </div>
+    `).join('');
+
+    // Offers
     const offersContainer = document.getElementById("home-offers-list");
-    offersContainer.innerHTML = "";
-
-    MOCK_DATA.dailyOffers.forEach(offer => {
-      const card = document.createElement("div");
-      card.className = "offer-card";
-      card.onclick = () => {
-        // Map offer to Details template dynamically
-        state.activeProduct = {
-          id: offer.id,
-          name: offer.name,
-          badge: offer.discount,
-          rating: offer.rating,
-          reviewsCount: offer.reviews,
-          price: offer.price,
-          originalPrice: offer.originalPrice,
-          discount: `Economize R$ ${(offer.originalPrice - offer.price).toFixed(2).replace('.', ',')} (${offer.discount})`,
-          description: `Oferta por tempo limitado: adquira o ${offer.name} por um preço imperdível e frete grátis nacional.`,
-          images: [
-            offer.image,
-            "https://images.unsplash.com/photo-1542496658-e33a6d0d50f6?w=500&auto=format&fit=crop&q=60",
-            "https://images.unsplash.com/photo-1517256064527-09c53b2d0ec6?w=500&auto=format&fit=crop&q=60"
-          ],
-          delivery: {
-            estimate: "Entrega estimada para amanhã",
-            cutoff: "Hoje dentro de 3h 45m",
-            location: "Entregar em São Paulo, 01001-000"
-          },
-          seller: {
-            name: "Meljad Oficial Store",
-            badge: "Vendedor Platinum",
-            url: "#"
-          },
-          highlights: [
-            "Garantia de 1 ano do fabricante",
-            "Disponibilidade de frete rápido prime",
-            "Qualidade premium testada e garantida"
-          ],
-          reviews: MOCK_DATA.productDetails.reviews,
-          related: MOCK_DATA.productDetails.related
-        };
-        renderProductDetails(state.activeProduct);
-        window.navigateTo("details");
-      };
-
-      card.innerHTML = `
-        <span class="discount-badge">${offer.discount}</span>
-        <div class="offer-image-box">
-          <img src="${offer.image}" alt="${offer.name}">
-        </div>
-        <h4 class="offer-title">${offer.name}</h4>
-        <div style="display: flex; align-items: center; margin-bottom: 6px;">
-          <div class="star-rating">
-            <span class="material-icons">star</span>
-            <span style="font-weight: bold;">${offer.rating}</span>
-          </div>
-          <span class="rating-text">(${offer.reviews})</span>
-        </div>
-        <div class="offer-price-row">
-          <span class="offer-old-price">R$ ${offer.originalPrice.toFixed(2).replace('.', ',')}</span>
-          <div>
-            <span class="currency">R$</span>
-            <span class="offer-price">${offer.price.toFixed(2).replace('.', ',')}</span>
-          </div>
-          ${offer.freeShipping ? `
-            <div class="free-shipping-tag">
-              <span class="material-icons" style="font-size: 12px;">local_shipping</span> Frete Grátis
-            </div>
-          ` : ''}
-        </div>
-      `;
-      offersContainer.appendChild(card);
-    });
-
-    // Populate Sponsored
-    const sponsoredContainer = document.getElementById("home-sponsored-list");
-    if (sponsoredContainer) {
-      sponsoredContainer.innerHTML = "";
-      state.sponsored.forEach(spon => {
-        const card = document.createElement("div");
-        card.className = "offer-card";
-        card.onclick = () => {
-          state.activeProduct = {
-            id: spon.id,
-            name: spon.name,
-            badge: spon.badge,
-            rating: spon.rating,
-            reviewsCount: spon.reviews,
-            price: spon.price,
-            originalPrice: spon.price * 1.15,
-            discount: `Economize R$ ${(spon.price * 0.15).toFixed(2).replace('.', ',')}`,
-            description: `Este produto foi recomendado com base no seu interesse recente. Qualidade superior garantida pela nossa plataforma.`,
-            images: [
-              spon.image,
-              "https://images.unsplash.com/photo-1542496658-e33a6d0d50f6?w=500&auto=format&fit=crop&q=60",
-            ],
-            delivery: {
-              estimate: "Entrega Rápida Prime",
-              cutoff: "Despacho em 2h",
-              location: "Seu endereço padrão"
-            },
-            seller: {
-              name: "Loja Patrocinadora Premium",
-              badge: "Anunciante Verificado",
-              url: "#"
-            },
-            highlights: [
-              "Satisfação garantida ou seu dinheiro de volta",
-              "Suporte prioritário"
-            ],
-            reviews: MOCK_DATA.productDetails.reviews,
-            related: MOCK_DATA.productDetails.related
-          };
-          renderProductDetails(state.activeProduct);
-          window.navigateTo("details");
-        };
-
-        card.innerHTML = `
-          <div class="offer-image-box">
-            <img src="${spon.image}" alt="${spon.name}">
-          </div>
-          <h4 class="offer-title">${spon.name}</h4>
-          <div style="display: flex; align-items: center; margin-bottom: 6px;">
-            <div class="star-rating">
+    if (offersContainer) {
+      offersContainer.innerHTML = MOCK_DATA.dailyOffers.map(o => `
+        <div class="offer-card" onclick="navigateTo('consumer-details')">
+          <img class="offer-card-img" src="${o.image}" alt="${o.name}" loading="lazy">
+          <div class="offer-card-body">
+            <span class="offer-discount-badge">${o.discount}</span>
+            <p class="offer-card-name">${o.name}</p>
+            <div class="offer-card-rating">
               <span class="material-icons">star</span>
-              <span style="font-weight: bold;">${spon.rating}</span>
+              <span>${o.rating} (${o.reviews})</span>
             </div>
-            <span class="rating-text">(${spon.reviews})</span>
+            <div class="offer-card-price">${formatCurrency(o.price)}</div>
+            <div class="offer-card-original">${formatCurrency(o.originalPrice)}</div>
           </div>
-          <div class="offer-price-row">
-            <div>
-              <span class="currency">R$</span>
-              <span class="offer-price">${spon.price.toFixed(2).replace('.', ',')}</span>
-            </div>
-            ${spon.shippingClass === 'free' ? `
-              <div class="free-shipping-tag">
-                <span class="material-icons" style="font-size: 12px;">local_shipping</span> Frete Grátis
-              </div>
-            ` : ''}
+        </div>
+      `).join('');
+    }
+
+    // Sponsored
+    const sponContainer = document.getElementById("home-sponsored-list");
+    if (sponContainer) {
+      sponContainer.innerHTML = MOCK_DATA.sponsoredProducts.map(p => `
+        <div class="offer-card" onclick="navigateTo('consumer-details')">
+          <img class="offer-card-img" src="${p.image}" alt="${p.name}" loading="lazy">
+          <div class="offer-card-body">
+            <span class="product-badge-green" style="margin-bottom:4px;">${p.badge}</span>
+            <p class="offer-card-name">${p.name}</p>
+            <div class="offer-card-rating"><span class="material-icons">star</span><span>${p.rating}</span></div>
+            <div class="offer-card-price">${formatCurrency(p.price)}</div>
           </div>
-        `;
-        sponsoredContainer.appendChild(card);
-      });
+        </div>
+      `).join('');
     }
   }
 
-  // --- SCREEN 2: SEARCH / CATEGORIES GRID ---
-  function renderCategories(filterType = 'all') {
-    const gridContainer = document.getElementById("search-products-grid");
-    gridContainer.innerHTML = "";
-
-    let list = [...state.products];
-    const searchVal = document.getElementById("category-search-input").value.toLowerCase();
-
-    // Apply dynamic search filter
-    if (searchVal) {
-      list = list.filter(p => 
-        p.name.toLowerCase().includes(searchVal) || 
-        (p.description && p.description.toLowerCase().includes(searchVal))
-      );
-    } else if (filterType === "offers") {
-      list = list.filter(p => p.badge && p.badge.includes("desconto"));
-      if(list.length === 0) list = [...state.products].slice(0, 3);
-    } else if (filterType !== 'all') {
-      // Simulate fallback for empty categories
-      list = [...state.products].slice(3, 6);
-    }
-
-    list.forEach(prod => {
-      const card = document.createElement("div");
-      card.className = "product-card";
-      
-      // Card clicks open product detail
-      card.onclick = (e) => {
-        if (e.target.closest('.fav-btn')) return; // ignore favorite click
-        
-        state.activeProduct = {
-          id: prod.id,
-          name: prod.name,
-          badge: prod.badge || "DESTAQUE",
-          rating: prod.rating,
-          reviewsCount: prod.reviews,
-          price: prod.price,
-          originalPrice: prod.price * 1.25,
-          discount: `Economize R$ ${(prod.price * 0.25).toFixed(2).replace('.', ',')} (20% de desconto)`,
-          description: `O ${prod.name} oferece o que há de melhor em tecnologia, design premium, tela imersiva e performance superior.`,
-          images: [
-            prod.image,
-            "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=500&auto=format&fit=crop&q=60",
-            "https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=500&auto=format&fit=crop&q=60"
-          ],
-          delivery: {
-            estimate: prod.shippingType === "Entrega Rápida" ? "Entrega estimada para hoje" : "Entrega estimada para amanhã",
-            cutoff: "Hoje dentro de 2h 15m",
-            location: "Entregar em São Paulo, 01001-000"
-          },
-          seller: {
-            name: "TechStore Oficial",
-            badge: "Vendedor Platinum",
-            url: "#"
-          },
-          highlights: [
-            "Conectividade de última geração",
-            "Bateria otimizada inteligente",
-            "Materiais resistentes e premium"
-          ],
-          reviews: MOCK_DATA.productDetails.reviews,
-          related: MOCK_DATA.productDetails.related
-        };
-        renderProductDetails(state.activeProduct);
-        window.navigateTo("details");
-      };
-
-      const isFav = prod.favorite ? 'active' : '';
-      const favIcon = prod.favorite ? 'favorite' : 'favorite_border';
-
-      card.innerHTML = `
-        ${prod.badge ? `<span class="product-badge-blue">${prod.badge}</span>` : ''}
-        <button class="fav-btn ${isFav}" data-id="${prod.id}" aria-label="Favoritar">
-          <span class="material-icons" style="font-size: 16px;">${favIcon}</span>
-        </button>
-        <div class="product-img-box">
-          <img src="${prod.image}" alt="${prod.name}">
+  function renderConsumerSearch() {
+    const grid = document.getElementById("search-products-grid");
+    if (!grid) return;
+    grid.innerHTML = state.products.map(p => `
+      <div class="product-card" onclick="navigateTo('consumer-details')">
+        <img class="product-card-img" src="${p.image}" alt="${p.name}" loading="lazy">
+        <div class="product-card-body">
+          ${p.badge ? `<span class="product-card-badge new">${p.badge}</span>` : ''}
+          <p class="product-card-name">${p.name}</p>
+          <div class="offer-card-rating"><span class="material-icons">star</span><span>${p.rating} (${p.reviews})</span></div>
+          <div class="product-card-price">${formatCurrency(p.price)}</div>
+          <div class="product-card-shipping ${p.shippingClass}">${p.shippingType}</div>
         </div>
-        <h4 class="product-title">${prod.name}</h4>
-        <div style="display: flex; align-items: center; margin-bottom: 6px;">
-          <div class="star-rating">
-            <span class="material-icons">star</span>
-            <span style="font-weight: bold;">${prod.rating}</span>
-          </div>
-          <span class="rating-text">(${prod.reviews})</span>
-        </div>
-        <div class="product-price-row">
-          <span class="product-price">R$ ${prod.price.toFixed(2).replace('.', ',')}</span>
-          <span class="shipping-status ${prod.shippingClass}">${prod.shippingType}</span>
-        </div>
-      `;
-      gridContainer.appendChild(card);
-    });
-
-    // Favorite click listeners
-    gridContainer.querySelectorAll(".fav-btn").forEach(btn => {
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const id = btn.getAttribute("data-id");
-        const prod = state.products.find(p => p.id === id);
-        if (prod) {
-          prod.favorite = !prod.favorite;
-          saveState(); // Persist favorite
-          const icon = btn.querySelector(".material-icons");
-          if (prod.favorite) {
-            btn.classList.add("active");
-            icon.textContent = "favorite";
-          } else {
-            btn.classList.remove("active");
-            icon.textContent = "favorite_border";
-          }
-        }
-      });
-    });
+      </div>
+    `).join('');
   }
 
-  // --- SCREEN 3: PRODUCT DETAILS RENDERING ---
-  function renderProductDetails(prod) {
-    // Basic text info
-    document.getElementById("detail-badge").textContent = prod.badge || "PRODUTO PREMIUM";
-    document.getElementById("detail-rating-number").textContent = prod.rating.toFixed(1);
-    document.getElementById("detail-reviews-count").textContent = `(${prod.reviewsCount} avaliações)`;
-    document.getElementById("detail-title").textContent = prod.name;
-    document.getElementById("detail-description").textContent = prod.description;
-    
-    // Price details
-    document.getElementById("detail-old-price").textContent = `R$ ${prod.originalPrice.toFixed(2).replace('.', ',')}`;
-    document.getElementById("detail-price").textContent = `R$ ${prod.price.toFixed(2).replace('.', ',')}`;
-    document.getElementById("detail-savings").textContent = prod.discount;
+  function renderConsumerCategories() {
+    const grid = document.getElementById("categories-full-grid");
+    if (!grid) return;
+    grid.innerHTML = state.categories.map(c => `
+      <div class="category-full-card" onclick="navigateTo('consumer-search')">
+        <span class="material-icons">${c.icon}</span>
+        <h4>${c.name}</h4>
+        <p>${c.count.toLocaleString()} produtos</p>
+      </div>
+    `).join('');
+  }
 
-    // Delivery
-    document.getElementById("delivery-estimate").textContent = prod.delivery.estimate;
-    document.getElementById("delivery-cutoff").textContent = prod.delivery.cutoff;
-    document.getElementById("delivery-location").textContent = prod.delivery.location;
-
-    // Seller
-    document.getElementById("seller-name").textContent = `Vendido por ${prod.seller.name}`;
-    document.getElementById("seller-badge").textContent = prod.seller.badge;
-
-    // Image gallery
+  function renderConsumerDetails() {
+    const p = state.activeProduct;
     const mainImg = document.getElementById("detail-main-image");
-    mainImg.src = prod.images[0];
+    if (mainImg) mainImg.src = p.images[0];
 
-    const thumbsContainer = document.getElementById("detail-thumbs-container");
-    thumbsContainer.innerHTML = "";
-    prod.images.forEach((imgSrc, index) => {
-      const thumb = document.createElement("div");
-      thumb.className = `thumb-box ${index === 0 ? 'active' : ''}`;
-      thumb.onclick = () => {
-        thumbsContainer.querySelectorAll(".thumb-box").forEach(t => t.classList.remove("active"));
-        thumb.classList.add("active");
-        mainImg.src = imgSrc;
-      };
-      thumb.innerHTML = `<img src="${imgSrc}" alt="Thumbnail ${index + 1}">`;
-      thumbsContainer.appendChild(thumb);
-    });
+    const setEl = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    setEl("detail-badge", p.badge);
+    setEl("detail-rating-number", p.rating);
+    setEl("detail-reviews-count", `(${p.reviewsCount.toLocaleString()})`);
+    setEl("detail-title", p.name);
+    setEl("detail-description", p.description);
+    setEl("detail-old-price", formatCurrency(p.originalPrice));
+    setEl("detail-price", formatCurrency(p.price));
+    setEl("detail-savings", p.discount);
+    setEl("delivery-estimate", p.delivery.estimate);
+    setEl("delivery-cutoff", p.delivery.cutoff);
+
+    // Thumbnails
+    const thumbs = document.getElementById("detail-thumbs-container");
+    if (thumbs) {
+      thumbs.innerHTML = p.images.map((img, i) => `
+        <div class="thumb-box ${i === 0 ? 'active' : ''}" onclick="document.getElementById('detail-main-image').src='${img}'; document.querySelectorAll('.thumb-box').forEach(t=>t.classList.remove('active')); this.classList.add('active');">
+          <img src="${img}" alt="Thumb ${i+1}" loading="lazy">
+        </div>
+      `).join('');
+    }
 
     // Highlights
-    const highlightsContainer = document.getElementById("detail-highlights-list");
-    highlightsContainer.innerHTML = "";
-    prod.highlights.forEach(high => {
-      const item = document.createElement("div");
-      item.className = "highlight-item";
-      item.innerHTML = `
-        <span class="material-icons" style="color:#00FF66">check_circle</span>
-        <span>${high}</span>
-      `;
-      highlightsContainer.appendChild(item);
-    });
-
-    // Reviews list
-    const reviewsContainer = document.getElementById("detail-reviews-list");
-    reviewsContainer.innerHTML = "";
-    prod.reviews.forEach(rev => {
-      const item = document.createElement("div");
-      item.className = "review-item";
-      
-      let stars = "";
-      for (let i = 1; i <= 5; i++) {
-        if (i <= rev.rating) stars += `<span class="material-icons">star</span>`;
-        else stars += `<span class="material-icons" style="color:#E2E8F0">star</span>`;
-      }
-
-      item.innerHTML = `
-        <div class="star-rating">${stars}</div>
-        <div class="review-headline">${rev.title}</div>
-        <p class="review-body">"${rev.content}"</p>
-        <div class="review-user-row">
-          <div class="user-avatar-placeholder">${rev.avatar}</div>
-          <div>
-            <span class="review-author">${rev.author}</span>
-            ${rev.purchaseVerified ? '<span class="verified-purchase"> • Compra Verificada</span>' : ''}
-          </div>
-        </div>
-      `;
-      reviewsContainer.appendChild(item);
-    });
-
-    // Related Products list (Você também pode gostar)
-    const relatedContainer = document.getElementById("detail-related-list");
-    relatedContainer.innerHTML = "";
-    prod.related.forEach(rel => {
-      const card = document.createElement("div");
-      card.className = "like-card";
-      card.onclick = () => {
-        // Find if this is in dailyOffers or just render a dummy detail
-        const offerMatch = MOCK_DATA.dailyOffers.find(o => o.id === rel.id);
-        if (offerMatch) {
-          state.activeProduct = {
-            id: offerMatch.id,
-            name: offerMatch.name,
-            badge: offerMatch.discount,
-            rating: offerMatch.rating,
-            reviewsCount: offerMatch.reviews,
-            price: offerMatch.price,
-            originalPrice: offerMatch.originalPrice,
-            discount: `Economize R$ ${(offerMatch.originalPrice - offerMatch.price).toFixed(2).replace('.', ',')} (${offerMatch.discount})`,
-            description: `Oferta por tempo limitado: adquira o ${offerMatch.name} por um preço incrível.`,
-            images: [offerMatch.image],
-            delivery: { estimate: "Entrega em 2 dias", cutoff: "Frete Express", location: "São Paulo" },
-            seller: { name: "Meljad Store", badge: "Premium", url: "#" },
-            highlights: ["Design premium", "Material resistente"],
-            reviews: MOCK_DATA.productDetails.reviews,
-            related: MOCK_DATA.productDetails.related
-          };
-        } else {
-          state.activeProduct = {
-            id: rel.id,
-            name: rel.name,
-            badge: "RECOMENDADO",
-            rating: 4.6,
-            reviewsCount: 140,
-            price: rel.price,
-            originalPrice: rel.price * 1.2,
-            discount: `Aproveite o melhor preço do mercado`,
-            description: `Acessório de couro legítimo de alta durabilidade e acabamento premium para complementar seus aparelhos.`,
-            images: [rel.image],
-            delivery: { estimate: "Entrega em 3 dias", cutoff: "Envio Nacional", location: "São Paulo" },
-            seller: { name: "Couro & Cia", badge: "Excelente", url: "#" },
-            highlights: ["Costura reforçada", "Toque sofisticado"],
-            reviews: MOCK_DATA.productDetails.reviews,
-            related: MOCK_DATA.productDetails.related
-          };
-        }
-        renderProductDetails(state.activeProduct);
-      };
-
-      card.innerHTML = `
-        <div class="like-img">
-          <img src="${rel.image}" alt="${rel.name}">
-        </div>
-        <div class="like-name">${rel.name}</div>
-        <div class="like-price">R$ ${rel.price.toFixed(2).replace('.', ',')}</div>
-        <button class="like-btn">Ver detalhes</button>
-      `;
-      relatedContainer.appendChild(card);
-    });
-  }
-
-  // --- SCREEN 4: SHOPPING CART RENDERING ---
-  function renderCart() {
-    const cartContainer = document.getElementById("cart-items-list");
-    cartContainer.innerHTML = "";
-
-    const cartCountTitle = document.getElementById("cart-title-text");
-    cartCountTitle.textContent = `Carrinho de Compras (${state.cart.length} ${state.cart.length === 1 ? 'item' : 'itens'})`;
-
-    if (state.cart.length === 0) {
-      cartContainer.innerHTML = `
-        <div style="text-align: center; padding: 40px 16px; color: var(--text-muted);">
-          <span class="material-icons" style="font-size: 64px; color: #1e1e22; margin-bottom: 12px;">shopping_cart</span>
-          <p style="font-weight: 600;">Seu carrinho está vazio</p>
-          <button class="load-more-btn" style="margin-top: 20px; width: 100%;" onclick="navigateTo('categories')">Ir às Compras</button>
-        </div>
-      `;
-      document.getElementById("cart-payment-total").textContent = "R$ 0,00";
-      return;
+    const highlights = document.getElementById("detail-highlights-list");
+    if (highlights) {
+      highlights.innerHTML = p.highlights.map(h => `
+        <div class="highlight-item"><span class="material-icons">check_circle</span> ${h}</div>
+      `).join('');
     }
 
-    let subtotal = 0;
-
-    state.cart.forEach(item => {
-      subtotal += item.price * item.quantity;
-      const cartItem = document.createElement("div");
-      cartItem.className = "cart-item";
-
-      cartItem.innerHTML = `
-        <button class="btn-delete-item" data-id="${item.id}" aria-label="Remover item">
-          <span class="material-icons" style="font-size: 20px;">delete_outline</span>
-        </button>
-        <div class="cart-item-img">
-          <img src="${item.image}" alt="${item.name}">
+    // Reviews
+    const reviews = document.getElementById("detail-reviews-list");
+    if (reviews) {
+      reviews.innerHTML = p.reviews.map(r => `
+        <div class="review-item">
+          <div class="review-header">
+            <div class="review-avatar">${r.avatar}</div>
+            <div>
+              <div class="review-author">${r.author}</div>
+              ${r.purchaseVerified ? '<div class="review-verified"><span class="material-icons" style="font-size:10px;">verified</span> Compra verificada</div>' : ''}
+            </div>
+          </div>
+          <div class="review-stars">${createStars(r.rating)}</div>
+          <div class="review-title-text">${r.title}</div>
+          <div class="review-content">${r.content}</div>
         </div>
+      `).join('');
+    }
+  }
+
+  function renderConsumerCompare() {
+    const list = document.getElementById("compare-prices-list");
+    if (!list) return;
+    list.innerHTML = state.activeProduct.comparePrices.map((c, i) => `
+      <div class="compare-item ${i === 0 ? 'best' : ''}">
+        <div class="compare-item-header">
+          <span class="compare-store-name">${c.store}</span>
+          ${c.badge ? `<span class="compare-badge">${c.badge}</span>` : ''}
+        </div>
+        <div class="compare-price">${formatCurrency(c.price)}</div>
+        <div class="compare-details">
+          <div class="compare-detail">Frete: <span>${c.shipping}</span></div>
+          <div class="compare-detail">Entrega: <span>${c.delivery}</span></div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderConsumerCart() {
+    const list = document.getElementById("cart-items-list");
+    if (!list) return;
+
+    const totalItems = state.cart.reduce((s, i) => s + i.quantity, 0);
+    const countEl = document.getElementById("cart-title-count");
+    if (countEl) countEl.textContent = `${totalItems} itens`;
+
+    list.innerHTML = state.cart.map((item, idx) => `
+      <div class="cart-item">
+        <img class="cart-item-img" src="${item.image}" alt="${item.name}" loading="lazy">
         <div class="cart-item-info">
-          <h4 class="cart-item-name">${item.name}</h4>
-          <span class="cart-item-sub">${item.subtitle}</span>
-          ${item.badge ? `<span class="cart-item-badge ${item.badgeClass}">${item.badge}</span>` : ''}
-          <div class="cart-qty-row">
-            <div class="qty-control">
-              <button class="qty-btn dec-btn" data-id="${item.id}">-</button>
-              <span class="qty-val">${item.quantity}</span>
-              <button class="qty-btn inc-btn" data-id="${item.id}">+</button>
-            </div>
-            <span class="cart-item-price">R$ ${(item.price * item.quantity).toFixed(2).replace('.', ',')}</span>
+          <div class="cart-item-name">${item.name}</div>
+          <div class="cart-item-subtitle">${item.subtitle || ''}</div>
+          ${item.badge ? `<span class="cart-item-badge ${item.badgeClass || ''}">${item.badge}</span>` : ''}
+          <div class="cart-item-price">${formatCurrency(item.price * item.quantity)}</div>
+          <div class="cart-item-qty">
+            <button class="qty-btn" onclick="updateCartQty(${idx}, -1)">−</button>
+            <span class="qty-value">${item.quantity}</span>
+            <button class="qty-btn" onclick="updateCartQty(${idx}, 1)">+</button>
           </div>
         </div>
-      `;
-      cartContainer.appendChild(cartItem);
-    });
+      </div>
+    `).join('');
 
-    // Subtotal, Freight, and Taxes details to hit exactly the R$ 2.964,55 markup
-    // Math logic explained: 
-    // Initial: subtotal = 2744.95
-    // Required total = 2964.55
-    // Delta = 219.60 (Freight = 120.00, Taxas = 99.60)
-    // Dynamic math logic scales taxes based on subtotal (tax_ratio = 99.60 / 2744.95 = 0.0362848)
-    const hasFreightItems = state.cart.some(item => !item.badge || item.badge !== "FRETE GRÁTIS");
-    const freight = hasFreightItems ? 120.00 : 0.00;
-    const taxesRatio = 0.0362848;
-    const taxes = subtotal * taxesRatio;
-    const total = subtotal + freight + taxes;
+    const total = state.cart.reduce((s, i) => s + i.price * i.quantity, 0);
+    const totalEl = document.getElementById("cart-payment-total");
+    if (totalEl) totalEl.textContent = formatCurrency(total);
 
-    document.getElementById("cart-payment-total").textContent = `R$ ${total.toFixed(2).replace('.', ',')}`;
+    const paySubtotal = document.getElementById("payment-subtotal");
+    if (paySubtotal) paySubtotal.textContent = formatCurrency(total);
+    const payTotal = document.getElementById("payment-total");
+    if (payTotal) payTotal.textContent = formatCurrency(total);
 
-    // Add list event listeners
-    cartContainer.querySelectorAll(".inc-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const id = btn.getAttribute("data-id");
-        const item = state.cart.find(i => i.id === id);
-        if (item) {
-          item.quantity++;
-          saveState(); // Persist cart change
-          updateCartBadges();
-          renderCart();
-        }
-      });
-    });
-
-    cartContainer.querySelectorAll(".dec-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const id = btn.getAttribute("data-id");
-        const item = state.cart.find(i => i.id === id);
-        if (item && item.quantity > 1) {
-          item.quantity--;
-          saveState(); // Persist cart change
-          updateCartBadges();
-          renderCart();
-        }
-      });
-    });
-
-    cartContainer.querySelectorAll(".btn-delete-item").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const id = btn.getAttribute("data-id");
-        state.cart = state.cart.filter(i => i.id !== id);
-        saveState(); // Persist cart change
-        updateCartBadges();
-        renderCart();
-      });
-    });
+    updateCartBadge();
   }
 
-  // --- SCREEN 5: SELLER DASHBOARD RENDERING ---
-  function renderDashboard() {
-    // KPIs
-    document.getElementById("dashboard-sales-value").textContent = `R$ ${state.dashboard.totalSales.toFixed(2).replace('.', ',')}`;
-    document.getElementById("dashboard-sales-growth").textContent = state.dashboard.salesGrowth;
-    document.getElementById("dashboard-pending-value").textContent = state.dashboard.pendingOrders;
-    document.getElementById("dashboard-active-value").textContent = state.dashboard.activeProducts;
-
-    // Recent orders table
-    const tableBody = document.getElementById("dashboard-orders-rows");
-    tableBody.innerHTML = "";
-
-    state.dashboard.recentOrders.forEach(ord => {
-      const row = document.createElement("tr");
-      row.innerHTML = `
-        <td style="font-weight: bold; color: #00FF66;">${ord.id}</td>
-        <td>
-          <div class="table-product-cell">
-            <div class="table-product-img">
-              <img src="${ord.image}" alt="${ord.product}">
-            </div>
-            <span>${ord.product}</span>
-          </div>
-        </td>
-        <td>${ord.client}</td>
-      `;
-      tableBody.appendChild(row);
-    });
-
-    // Store insights progress bars
-    const insightsContainer = document.getElementById("dashboard-insights-list");
-    insightsContainer.innerHTML = "";
-
-    state.dashboard.insights.forEach(ins => {
-      const item = document.createElement("div");
-      item.className = "insight-progress-item";
-      item.innerHTML = `
-        <div class="insight-progress-info">
-          <span style="font-weight: 600;">${ins.category}</span>
-          <span style="color: var(--text-muted);">${ins.percentage}%</span>
-        </div>
-        <div class="insight-bar-bg">
-          <div class="insight-bar-fill" style="width: ${ins.percentage}%;"></div>
-        </div>
-      `;
-      insightsContainer.appendChild(item);
-    });
-  }
-
-  // --- SCREEN 7: OFFERS PAGE RENDERING ---
-  function renderOffers() {
-    const offersContainer = document.getElementById("offers-full-list");
-    const sponsoredContainer = document.getElementById("offers-sponsored-full-list");
-    if (!offersContainer || !sponsoredContainer) return;
-
-    offersContainer.innerHTML = "";
-    sponsoredContainer.innerHTML = "";
-
-    // Update offers count
-    const countBadge = document.getElementById("offers-total-count");
-    if (countBadge) {
-      countBadge.textContent = `${MOCK_DATA.dailyOffers.length} ofertas`;
-    }
-
-    // Sync countdown timer with offers page timer
-    syncOffersCountdown();
-
-    // Render daily offer cards (full width)
-    MOCK_DATA.dailyOffers.forEach(offer => {
-      const card = document.createElement("div");
-      card.className = "offer-full-card";
-      card.onclick = () => {
-        state.activeProduct = {
-          id: offer.id,
-          name: offer.name,
-          badge: offer.discount,
-          rating: offer.rating,
-          reviewsCount: offer.reviews,
-          price: offer.price,
-          originalPrice: offer.originalPrice,
-          discount: `Economize R$ ${(offer.originalPrice - offer.price).toFixed(2).replace('.', ',')} (${offer.discount})`,
-          description: `Oferta por tempo limitado: adquira o ${offer.name} por um preço imperdível e frete grátis nacional.`,
-          images: [
-            offer.image,
-            "https://images.unsplash.com/photo-1542496658-e33a6d0d50f6?w=500&auto=format&fit=crop&q=60",
-            "https://images.unsplash.com/photo-1517256064527-09c53b2d0ec6?w=500&auto=format&fit=crop&q=60"
-          ],
-          delivery: {
-            estimate: "Entrega estimada para amanhã",
-            cutoff: "Hoje dentro de 3h 45m",
-            location: "Entregar em São Paulo, 01001-000"
-          },
-          seller: {
-            name: "Meljad Oficial Store",
-            badge: "Vendedor Platinum",
-            url: "#"
-          },
-          highlights: [
-            "Garantia de 1 ano do fabricante",
-            "Disponibilidade de frete rápido prime",
-            "Qualidade premium testada e garantida"
-          ],
-          reviews: MOCK_DATA.productDetails.reviews,
-          related: MOCK_DATA.productDetails.related
-        };
-        renderProductDetails(state.activeProduct);
-        window.navigateTo("details");
-      };
-
-      const savings = (offer.originalPrice - offer.price).toFixed(2).replace('.', ',');
-
-      card.innerHTML = `
-        <div class="offer-full-img">
-          <img src="${offer.image}" alt="${offer.name}">
-          <span class="offer-full-discount">${offer.discount}</span>
-        </div>
-        <div class="offer-full-info">
-          <h4 class="offer-full-name">${offer.name}</h4>
-          <div class="offer-full-rating">
-            <div class="star-rating">
-              <span class="material-icons">star</span>
-              <span style="font-weight: bold;">${offer.rating}</span>
-            </div>
-            <span class="rating-text">(${offer.reviews} avaliações)</span>
-          </div>
-          <div class="offer-full-prices">
-            <span class="offer-full-old-price">R$ ${offer.originalPrice.toFixed(2).replace('.', ',')}</span>
-            <span class="offer-full-current-price">R$ ${offer.price.toFixed(2).replace('.', ',')}</span>
-          </div>
-          <div class="offer-full-savings">
-            <span class="material-icons" style="font-size: 14px;">savings</span>
-            Economize R$ ${savings}
-          </div>
-          <div class="offer-full-tags">
-            ${offer.freeShipping ? '<span class="offer-full-tag"><span class="material-icons" style="font-size: 12px;">local_shipping</span> Frete Grátis</span>' : ''}
-            <span class="offer-full-tag"><span class="material-icons" style="font-size: 12px;">verified</span> Garantido</span>
-          </div>
-          <button class="offer-full-cart-btn" onclick="event.stopPropagation(); addOfferToCart('${offer.id}')">
-            <span class="material-icons" style="font-size: 16px;">add_shopping_cart</span>
-            Adicionar ao Carrinho
-          </button>
-        </div>
-      `;
-      offersContainer.appendChild(card);
-    });
-
-    // Render sponsored products
-    state.sponsored.forEach(spon => {
-      const card = document.createElement("div");
-      card.className = "offer-full-card offer-full-card-compact";
-      card.onclick = () => {
-        state.activeProduct = {
-          id: spon.id,
-          name: spon.name,
-          badge: spon.badge,
-          rating: spon.rating,
-          reviewsCount: spon.reviews,
-          price: spon.price,
-          originalPrice: spon.price * 1.15,
-          discount: `Economize R$ ${(spon.price * 0.15).toFixed(2).replace('.', ',')}`,
-          description: `Produto recomendado com base no seu interesse. Qualidade superior garantida.`,
-          images: [
-            spon.image,
-            "https://images.unsplash.com/photo-1542496658-e33a6d0d50f6?w=500&auto=format&fit=crop&q=60",
-          ],
-          delivery: {
-            estimate: "Entrega Rápida Prime",
-            cutoff: "Despacho em 2h",
-            location: "Seu endereço padrão"
-          },
-          seller: {
-            name: "Loja Patrocinadora Premium",
-            badge: "Anunciante Verificado",
-            url: "#"
-          },
-          highlights: [
-            "Satisfação garantida ou seu dinheiro de volta",
-            "Suporte prioritário"
-          ],
-          reviews: MOCK_DATA.productDetails.reviews,
-          related: MOCK_DATA.productDetails.related
-        };
-        renderProductDetails(state.activeProduct);
-        window.navigateTo("details");
-      };
-
-      card.innerHTML = `
-        <div class="offer-full-img">
-          <img src="${spon.image}" alt="${spon.name}">
-        </div>
-        <div class="offer-full-info">
-          <h4 class="offer-full-name">${spon.name}</h4>
-          <div class="offer-full-rating">
-            <div class="star-rating">
-              <span class="material-icons">star</span>
-              <span style="font-weight: bold;">${spon.rating}</span>
-            </div>
-            <span class="rating-text">(${spon.reviews})</span>
-          </div>
-          <div class="offer-full-prices">
-            <span class="offer-full-current-price">R$ ${spon.price.toFixed(2).replace('.', ',')}</span>
-          </div>
-          <div class="offer-full-tags">
-            ${spon.shippingClass === 'free' ? '<span class="offer-full-tag"><span class="material-icons" style="font-size: 12px;">local_shipping</span> Frete Grátis</span>' : '<span class="offer-full-tag"><span class="material-icons" style="font-size: 12px;">bolt</span> Entrega Rápida</span>'}
-          </div>
-        </div>
-      `;
-      sponsoredContainer.appendChild(card);
-    });
-
-    // Coupon copy button
-    const couponBtn = document.getElementById("coupon-copy-btn");
-    if (couponBtn) {
-      couponBtn.onclick = () => {
-        navigator.clipboard.writeText("MELJAD10").catch(() => {});
-        couponBtn.textContent = "Copiado!";
-        couponBtn.style.background = "#00CC52";
-        showToast('Cupom "MELJAD10" copiado para a área de transferência!');
-        setTimeout(() => {
-          couponBtn.textContent = "Copiar";
-          couponBtn.style.background = "";
-        }, 2000);
-      };
-    }
-
-    // Notification button
-    const notifyBtn = document.getElementById("offers-notify-btn");
-    if (notifyBtn) {
-      notifyBtn.onclick = () => {
-        showToast('Notificações ativadas! Você receberá alertas de novas promoções.');
-        notifyBtn.innerHTML = '<span class="material-icons" style="font-size: 16px;">notifications_active</span> Notificações Ativadas';
-        notifyBtn.style.background = "#022C22";
-        notifyBtn.style.color = "#00FF66";
-        notifyBtn.style.border = "1px solid #00FF66";
-      };
-    }
-  }
-
-  // Helper to add offer to cart from offers page
-  window.addOfferToCart = function(offerId) {
-    const offer = MOCK_DATA.dailyOffers.find(o => o.id === offerId);
-    if (!offer) return;
-
-    const existing = state.cart.find(item => item.id === offer.id);
-    if (existing) {
-      existing.quantity++;
-    } else {
-      state.cart.push({
-        id: offer.id,
-        name: offer.name.split(" ").slice(0, 3).join(" ") + "...",
-        subtitle: "Oferta do Dia",
-        badge: offer.discount,
-        badgeClass: "hot",
-        image: offer.image,
-        price: offer.price,
-        quantity: 1
-      });
-    }
-    updateCartBadges();
-    saveState();
-    renderCart();
-    showToast(`"${offer.name.split(" ").slice(0, 4).join(" ")}..." adicionado ao carrinho!`);
+  window.updateCartQty = function(idx, delta) {
+    state.cart[idx].quantity = Math.max(0, state.cart[idx].quantity + delta);
+    if (state.cart[idx].quantity === 0) state.cart.splice(idx, 1);
+    renderConsumerCart();
   };
 
-  // Sync countdown timer on offers page
-  function syncOffersCountdown() {
-    const homeTimer = document.getElementById("countdown-timer");
-    const offersTimer = document.getElementById("offers-countdown-timer");
-    if (homeTimer && offersTimer) {
-      offersTimer.textContent = homeTimer.textContent;
-      // Create an observer to keep them in sync
-      const observer = new MutationObserver(() => {
-        offersTimer.textContent = homeTimer.textContent;
-      });
-      observer.observe(homeTimer, { childList: true, characterData: true, subtree: true });
-    }
-  }
+  function renderConsumerFavorites() {
+    const list = document.getElementById("favorites-list");
+    if (!list) return;
+    const favCount = document.getElementById("favorites-count");
+    if (favCount) favCount.textContent = `${MOCK_DATA.consumerFavorites.length} itens`;
 
-  // --- ACTIONS & EVENTS ---
-  function setupEventListeners() {
-    // Sidebar logic
-    const sidebar = document.getElementById("app-sidebar");
-    const sidebarOverlay = document.getElementById("sidebar-overlay");
-    const openSidebarBtns = document.querySelectorAll(".btn-open-sidebar");
-    const closeSidebarBtn = document.getElementById("close-sidebar-btn");
-
-    function openSidebar() {
-      if(sidebar) sidebar.classList.add("open");
-      if(sidebarOverlay) sidebarOverlay.classList.add("open");
-    }
-
-    function closeSidebar() {
-      if(sidebar) sidebar.classList.remove("open");
-      if(sidebarOverlay) sidebarOverlay.classList.remove("open");
-    }
-
-    openSidebarBtns.forEach(btn => btn.addEventListener("click", openSidebar));
-    if(closeSidebarBtn) closeSidebarBtn.addEventListener("click", closeSidebar);
-    if(sidebarOverlay) sidebarOverlay.addEventListener("click", closeSidebar);
-
-    // Trigger Search bar filter
-    const searchInput = document.getElementById("category-search-input");
-    searchInput.addEventListener("input", () => {
-      renderCategories();
-    });
-
-    // Home Search icon click triggers Categories Search
-    const searchTrigger = document.getElementById("header-search-trigger");
-    searchTrigger.addEventListener("click", () => {
-      window.navigateTo("categories");
-      setTimeout(() => {
-        const input = document.getElementById("category-search-input");
-        input.focus();
-        input.select();
-      }, 100);
-    });
-
-    // Filter pills functionality
-    const filterCatBtn = document.getElementById("filter-cat-btn");
-    const filterPriceBtn = document.getElementById("filter-price-btn");
-    const filterRatingBtn = document.getElementById("filter-rating-btn");
-
-    if (filterCatBtn) {
-      filterCatBtn.addEventListener("click", () => {
-        // Toggle active state and cycle through categories
-        document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
-        filterCatBtn.classList.add('active');
-        const cats = ['Eletrônicos', 'Moda', 'Casa', 'Brinquedos', 'Bebê / Beleza'];
-        const currentText = filterCatBtn.textContent.trim().split(' ')[1] || '';
-        const idx = cats.indexOf(currentText);
-        const nextCat = cats[(idx + 1) % cats.length];
-        filterCatBtn.innerHTML = `Categoria: ${nextCat} <span class="material-icons" style="font-size: 14px;">expand_more</span>`;
-        const searchInputEl = document.getElementById("category-search-input");
-        searchInputEl.value = nextCat;
-        renderCategories();
-      });
-    }
-
-    if (filterPriceBtn) {
-      filterPriceBtn.addEventListener("click", () => {
-        document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
-        filterPriceBtn.classList.add('active');
-        const priceFilters = ['Todos', 'Até R$1.000', 'R$1.000 - R$3.000', 'Acima de R$3.000'];
-        const currentText = filterPriceBtn.textContent.trim().replace('Preço: ', '').split(' ')[0];
-        let idx = priceFilters.findIndex(f => filterPriceBtn.textContent.trim().includes(f));
-        idx = (idx + 1) % priceFilters.length;
-        filterPriceBtn.innerHTML = `Preço: ${priceFilters[idx]} <span class="material-icons" style="font-size: 14px;">expand_more</span>`;
-        // Apply price filter
-        state._priceFilter = idx;
-        renderCategoriesWithPriceFilter(idx);
-      });
-    }
-
-    if (filterRatingBtn) {
-      filterRatingBtn.addEventListener("click", () => {
-        document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
-        filterRatingBtn.classList.add('active');
-        const ratings = ['Todas', '4.0+', '4.5+', '4.8+'];
-        const currentText = filterRatingBtn.textContent.trim();
-        let idx = ratings.findIndex(r => currentText.includes(r));
-        idx = (idx + 1) % ratings.length;
-        filterRatingBtn.innerHTML = `Avaliação: ${ratings[idx]} <span class="material-icons" style="font-size: 14px;">expand_more</span>`;
-        state._ratingFilter = idx;
-        renderCategoriesWithRatingFilter(idx);
-      });
-    }
-
-    // Add to Cart from Details
-    const addCartBtn = document.getElementById("btn-add-cart-trigger");
-    addCartBtn.addEventListener("click", () => {
-      addToCartFromDetail(state.activeProduct);
-    });
-
-    // Buy Now from Details
-    const buyNowBtn = document.getElementById("btn-buy-now-trigger");
-    buyNowBtn.addEventListener("click", () => {
-      addToCartFromDetail(state.activeProduct);
-      window.navigateTo("cart");
-    });
-
-    // Checkout button trigger
-    const checkoutBtn = document.getElementById("checkout-trigger-btn");
-    checkoutBtn.addEventListener("click", () => {
-      alert("Compra finalizada com sucesso! Seus pedidos estão sendo processados.");
-      state.cart = [];
-      updateCartBadges();
-      renderCart();
-      
-      // Update seller stats dynamically to show new orders simulation
-      state.dashboard.pendingOrders += 3;
-      state.dashboard.totalSales += 2964.55;
-      state.dashboard.recentOrders.unshift({
-        id: `#940${Math.floor(Math.random() * 90) + 13}`,
-        product: "Pedido Múltiplo Meljad",
-        client: "Você (Cliente)",
-        image: "https://images.unsplash.com/photo-1618384887929-16ec33fab9ef?w=100"
-      });
-      saveState(); // Persist checkout action
-      renderDashboard();
-    });
-
-    // Seller Dashboard modal triggers
-    const addProductBtn = document.getElementById("btn-add-product-modal-trigger");
-    const modalOverlay = document.getElementById("add-product-modal");
-    const cancelModalBtn = document.getElementById("btn-add-product-cancel");
-    const saveProductBtn = document.getElementById("btn-add-product-save");
-
-    addProductBtn.addEventListener("click", () => {
-      modalOverlay.style.display = "flex";
-    });
-
-    cancelModalBtn.addEventListener("click", () => {
-      modalOverlay.style.display = "none";
-      clearModalForm();
-    });
-
-    saveProductBtn.addEventListener("click", () => {
-      const name = document.getElementById("new-prod-name").value;
-      const price = parseFloat(document.getElementById("new-prod-price").value);
-      const cat = document.getElementById("new-prod-category").value;
-
-      if (!name || isNaN(price)) {
-        alert("Preencha todos os campos corretamente.");
-        return;
-      }
-
-      // Add to simulated product database
-      const newProduct = {
-        id: `custom-${Math.random().toString(36).substr(2, 9)}`,
-        name: name,
-        image: "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=500&auto=format&fit=crop&q=60", // default console/gaming gear look
-        price: price,
-        rating: 5.0,
-        reviews: 1,
-        badge: "NOVO",
-        shippingType: "FRETE GRÁTIS",
-        shippingClass: "free"
-      };
-
-      state.products.unshift(newProduct);
-      
-      // Update dashboard active product counter
-      state.dashboard.activeProducts++;
-      
-      // Update UI
-      modalOverlay.style.display = "none";
-      clearModalForm();
-      saveState(); // Persist new product
-      renderDashboard();
-      renderCategories();
-      alert("Produto adicionado com sucesso!");
-    });
-  }
-
-  function addToCartFromDetail(prod) {
-    const existing = state.cart.find(item => item.id === prod.id);
-    if (existing) {
-      existing.quantity++;
-    } else {
-      state.cart.push({
-        id: prod.id,
-        name: prod.name.split("-")[0].trim(), // keep it short like images
-        subtitle: prod.name.includes("512GB") ? "512GB / Obsidian Black" : "Cor Selecionada / Padrão",
-        badge: prod.badge,
-        badgeClass: prod.badge === "MAIS VENDIDO" ? "hot" : "free",
-        image: prod.images[0],
-        price: prod.price,
-        quantity: 1
-      });
-    }
-    updateCartBadges();
-    saveState(); // Persist adding to cart
-    renderCart();
-    alert(`"${prod.name}" adicionado ao carrinho!`);
-  }
-
-  function clearModalForm() {
-    document.getElementById("new-prod-name").value = "";
-    document.getElementById("new-prod-price").value = "";
-    document.getElementById("new-prod-category").selectedIndex = 0;
-  }
-
-  // Price filter for categories
-  function renderCategoriesWithPriceFilter(filterIdx) {
-    const gridContainer = document.getElementById("search-products-grid");
-    gridContainer.innerHTML = "";
-
-    let list = [...state.products];
-    const searchVal = document.getElementById("category-search-input").value.toLowerCase();
-
-    if (searchVal) {
-      list = list.filter(p =>
-        p.name.toLowerCase().includes(searchVal) ||
-        (p.description && p.description.toLowerCase().includes(searchVal))
-      );
-    }
-
-    // Apply price filter
-    if (filterIdx === 1) {
-      list = list.filter(p => p.price <= 1000);
-    } else if (filterIdx === 2) {
-      list = list.filter(p => p.price >= 1000 && p.price <= 3000);
-    } else if (filterIdx === 3) {
-      list = list.filter(p => p.price > 3000);
-    }
-
-    if (list.length === 0) {
-      gridContainer.innerHTML = `
-        <div style="grid-column: 1 / -1; text-align: center; padding: 40px 16px; color: var(--text-muted);">
-          <span class="material-icons" style="font-size: 48px; color: #1e1e22; margin-bottom: 12px;">search_off</span>
-          <p style="font-weight: 600;">Nenhum produto encontrado</p>
-          <p style="font-size: 11px; margin-top: 4px;">Tente ajustar seus filtros</p>
+    list.innerHTML = MOCK_DATA.consumerFavorites.map(f => `
+      <div class="favorite-card" onclick="navigateTo('consumer-details')">
+        <img src="${f.image}" alt="${f.name}" loading="lazy">
+        <div class="favorite-card-info">
+          <h4>${f.name}</h4>
+          <div class="star-rating"><span class="material-icons">star</span><span style="font-size:11px;">${f.rating}</span></div>
+          <div class="price">${formatCurrency(f.price)}</div>
         </div>
-      `;
-      return;
-    }
-
-    renderProductCards(list, gridContainer);
+        <button class="favorite-remove-btn" onclick="event.stopPropagation();showToast('Removido dos favoritos');this.closest('.favorite-card').style.display='none';"><span class="material-icons">favorite</span></button>
+      </div>
+    `).join('');
   }
 
-  // Rating filter for categories
-  function renderCategoriesWithRatingFilter(filterIdx) {
-    const gridContainer = document.getElementById("search-products-grid");
-    gridContainer.innerHTML = "";
-
-    let list = [...state.products];
-    const searchVal = document.getElementById("category-search-input").value.toLowerCase();
-
-    if (searchVal) {
-      list = list.filter(p =>
-        p.name.toLowerCase().includes(searchVal) ||
-        (p.description && p.description.toLowerCase().includes(searchVal))
-      );
-    }
-
-    // Apply rating filter
-    const minRatings = [0, 4.0, 4.5, 4.8];
-    if (filterIdx > 0) {
-      list = list.filter(p => p.rating >= minRatings[filterIdx]);
-    }
-
-    if (list.length === 0) {
-      gridContainer.innerHTML = `
-        <div style="grid-column: 1 / -1; text-align: center; padding: 40px 16px; color: var(--text-muted);">
-          <span class="material-icons" style="font-size: 48px; color: #1e1e22; margin-bottom: 12px;">search_off</span>
-          <p style="font-weight: 600;">Nenhum produto encontrado</p>
-          <p style="font-size: 11px; margin-top: 4px;">Tente ajustar seus filtros</p>
+  function renderConsumerHistory() {
+    const list = document.getElementById("consumer-orders-list");
+    if (!list) return;
+    list.innerHTML = MOCK_DATA.consumerOrders.map(o => `
+      <div class="order-card" onclick="navigateTo('consumer-tracking')">
+        <img src="${o.image}" alt="${o.product}" loading="lazy">
+        <div class="order-card-info">
+          <h4>${o.product}</h4>
+          <span class="order-id">${o.id}</span>
+          <span class="order-date"> • ${o.date}</span>
+          <div class="order-price">${formatCurrency(o.price)}</div>
         </div>
-      `;
-      return;
-    }
-
-    renderProductCards(list, gridContainer);
+        <div class="order-card-status">
+          <span class="status-badge ${o.statusClass}">${o.status}</span>
+        </div>
+      </div>
+    `).join('');
   }
 
-  // Shared helper to render product cards in a grid
-  function renderProductCards(list, gridContainer) {
-    list.forEach(prod => {
-      const card = document.createElement("div");
-      card.className = "product-card";
-
-      card.onclick = (e) => {
-        if (e.target.closest('.fav-btn')) return;
-
-        state.activeProduct = {
-          id: prod.id,
-          name: prod.name,
-          badge: prod.badge || "DESTAQUE",
-          rating: prod.rating,
-          reviewsCount: prod.reviews,
-          price: prod.price,
-          originalPrice: prod.price * 1.25,
-          discount: `Economize R$ ${(prod.price * 0.25).toFixed(2).replace('.', ',')} (20% de desconto)`,
-          description: `O ${prod.name} oferece o que há de melhor em tecnologia, design premium, tela imersiva e performance superior.`,
-          images: [
-            prod.image,
-            "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=500&auto=format&fit=crop&q=60",
-            "https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=500&auto=format&fit=crop&q=60"
-          ],
-          delivery: {
-            estimate: prod.shippingType === "Entrega Rápida" ? "Entrega estimada para hoje" : "Entrega estimada para amanhã",
-            cutoff: "Hoje dentro de 2h 15m",
-            location: "Entregar em São Paulo, 01001-000"
-          },
-          seller: {
-            name: "TechStore Oficial",
-            badge: "Vendedor Platinum",
-            url: "#"
-          },
-          highlights: [
-            "Conectividade de última geração",
-            "Bateria otimizada inteligente",
-            "Materiais resistentes e premium"
-          ],
-          reviews: MOCK_DATA.productDetails.reviews,
-          related: MOCK_DATA.productDetails.related
-        };
-        renderProductDetails(state.activeProduct);
-        window.navigateTo("details");
-      };
-
-      const isFav = prod.favorite ? 'active' : '';
-      const favIcon = prod.favorite ? 'favorite' : 'favorite_border';
-
-      card.innerHTML = `
-        ${prod.badge ? `<span class="product-badge-blue">${prod.badge}</span>` : ''}
-        <button class="fav-btn ${isFav}" data-id="${prod.id}" aria-label="Favoritar">
-          <span class="material-icons" style="font-size: 16px;">${favIcon}</span>
-        </button>
-        <div class="product-img-box">
-          <img src="${prod.image}" alt="${prod.name}">
-        </div>
-        <h4 class="product-title">${prod.name}</h4>
-        <div style="display: flex; align-items: center; margin-bottom: 6px;">
-          <div class="star-rating">
-            <span class="material-icons">star</span>
-            <span style="font-weight: bold;">${prod.rating}</span>
+  function renderConsumerReviews() {
+    const list = document.getElementById("reviews-full-list");
+    if (!list) return;
+    list.innerHTML = state.activeProduct.reviews.map(r => `
+      <div class="review-item">
+        <div class="review-header">
+          <div class="review-avatar">${r.avatar}</div>
+          <div>
+            <div class="review-author">${r.author}</div>
+            ${r.purchaseVerified ? '<div class="review-verified"><span class="material-icons" style="font-size:10px;">verified</span> Compra verificada</div>' : ''}
           </div>
-          <span class="rating-text">(${prod.reviews})</span>
         </div>
-        <div class="product-price-row">
-          <span class="product-price">R$ ${prod.price.toFixed(2).replace('.', ',')}</span>
-          <span class="shipping-status ${prod.shippingClass}">${prod.shippingType}</span>
+        <div class="review-stars">${createStars(r.rating)}</div>
+        <div class="review-title-text">${r.title}</div>
+        <div class="review-content">${r.content}</div>
+      </div>
+    `).join('');
+  }
+
+  function renderConsumerNotifications() {
+    const list = document.getElementById("notifications-list");
+    if (!list) return;
+    list.innerHTML = MOCK_DATA.notifications.map(n => `
+      <div class="notification-item ${n.read ? '' : 'unread'}">
+        <div class="notification-icon-box ${n.type}"><span class="material-icons">${n.icon}</span></div>
+        <div class="notification-content">
+          <h4>${n.title}</h4>
+          <p>${n.desc}</p>
+        </div>
+        <span class="notification-time">${n.time}</span>
+      </div>
+    `).join('');
+  }
+
+  function renderConsumerChat() {
+    const container = document.getElementById("consumer-chat-messages");
+    if (!container) return;
+    container.innerHTML = MOCK_DATA.chatMessages.map(m => {
+      if (m.from === "user") {
+        return `<div class="chat-msg sent"><div class="chat-msg-bubble"><p>${m.text}</p><span class="chat-msg-time">${m.time}</span></div></div>`;
+      }
+      return `<div class="chat-msg received"><div class="chat-msg-avatar">${m.avatar}</div><div class="chat-msg-bubble"><p>${m.text}</p><span class="chat-msg-time">${m.time}</span></div></div>`;
+    }).join('');
+  }
+
+  // ═══ MERCHANT RENDERS ═══
+  function renderMerchantDashboard() {
+    const d = MOCK_DATA.merchantDashboard;
+    const kpi = document.getElementById("merchant-kpi-container");
+    if (!kpi) return;
+
+    kpi.innerHTML = `
+      <div class="kpi-card"><div class="kpi-card-left"><div class="kpi-icon-box" style="background:#E0F2FE1a;color:#0284C7;"><span class="material-icons">payments</span></div><div class="kpi-info"><span class="kpi-label">Vendas Totais</span><span class="kpi-value">${formatCurrency(d.totalSales)}</span></div></div><span class="kpi-badge-green">${d.salesGrowth}</span></div>
+      <div class="kpi-card"><div class="kpi-card-left"><div class="kpi-icon-box" style="background:#FEF3C71a;color:#D97706;"><span class="material-icons">pending_actions</span></div><div class="kpi-info"><span class="kpi-label">Pedidos Pendentes</span><span class="kpi-value">${d.pendingOrders}</span></div></div><span class="kpi-period">Hoje</span></div>
+      <div class="kpi-card"><div class="kpi-card-left"><div class="kpi-icon-box" style="background:#E0F2FE1a;color:#1E40AF;"><span class="material-icons">inventory_2</span></div><div class="kpi-info"><span class="kpi-label">Produtos Ativos</span><span class="kpi-value">${d.activeProducts.toLocaleString()}</span></div></div><span class="kpi-period">Ativos</span></div>
+      <div class="kpi-card"><div class="kpi-card-left"><div class="kpi-icon-box" style="background:#00FF661a;color:#00FF66;"><span class="material-icons">people</span></div><div class="kpi-info"><span class="kpi-label">Total Clientes</span><span class="kpi-value">${d.totalCustomers.toLocaleString()}</span></div></div><span class="kpi-badge-green">${d.customerGrowth}</span></div>
+    `;
+
+    // Recent Orders
+    const orders = document.getElementById("merchant-recent-orders");
+    if (orders) {
+      orders.innerHTML = d.recentOrders.map(o => `
+        <div class="merchant-order-row">
+          <img src="${o.image}" alt="${o.product}" loading="lazy">
+          <div class="merchant-order-info"><h4>${o.product}</h4><p>${o.id} • ${o.client}</p></div>
+          <span class="status-badge ${o.statusClass}">${o.status}</span>
+        </div>
+      `).join('');
+    }
+
+    // Insights
+    const insights = document.getElementById("merchant-insights-list");
+    if (insights) {
+      insights.innerHTML = d.insights.map(i => `
+        <div class="insight-row">
+          <span class="insight-label">${i.category}</span>
+          <div class="insight-bar"><div class="insight-bar-fill" style="width:${i.percentage}%;"></div></div>
+          <span class="insight-pct">${i.percentage}%</span>
+        </div>
+      `).join('');
+    }
+  }
+
+  function renderMerchantProducts() {
+    const list = document.getElementById("merchant-products-list");
+    if (!list) return;
+    list.innerHTML = MOCK_DATA.merchantProducts.map(p => {
+      const statusClass = p.stock === 0 ? 'out' : p.stock < 15 ? 'low' : 'active';
+      return `
+        <div class="merchant-product-item">
+          <img src="${p.image}" alt="${p.name}" loading="lazy">
+          <div class="merchant-product-info">
+            <h4>${p.name}</h4>
+            <p>${p.category} • Estoque: ${p.stock}</p>
+            <div class="product-price-small">${formatCurrency(p.price)}</div>
+          </div>
+          <span class="product-stock-badge ${statusClass}">${p.status}</span>
         </div>
       `;
-      gridContainer.appendChild(card);
-    });
-
-    // Favorite click listeners
-    gridContainer.querySelectorAll(".fav-btn").forEach(btn => {
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const id = btn.getAttribute("data-id");
-        const prod = state.products.find(p => p.id === id);
-        if (prod) {
-          prod.favorite = !prod.favorite;
-          saveState();
-          const icon = btn.querySelector(".material-icons");
-          if (prod.favorite) {
-            btn.classList.add("active");
-            icon.textContent = "favorite";
-          } else {
-            btn.classList.remove("active");
-            icon.textContent = "favorite_border";
-          }
-        }
-      });
-    });
+    }).join('');
   }
 
-  // Dev page "Me avise" chip handler
-  function setupDevPageChips() {
-    document.querySelectorAll('.dev-chip').forEach(chip => {
-      chip.addEventListener('click', () => {
-        showToast('Notificação registrada! Você será avisado quando esta funcionalidade estiver disponível.');
-      });
-    });
+  function renderMerchantStock() {
+    const list = document.getElementById("stock-list");
+    if (!list) return;
+    list.innerHTML = MOCK_DATA.merchantProducts.map(p => {
+      const statusClass = p.stock === 0 ? 'out' : p.stock < 15 ? 'low' : 'active';
+      const pct = Math.min(100, (p.stock / 150) * 100);
+      return `
+        <div class="merchant-product-item">
+          <img src="${p.image}" alt="${p.name}" loading="lazy">
+          <div class="merchant-product-info">
+            <h4>${p.name}</h4>
+            <div style="margin-top:4px;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <div style="flex:1;height:6px;background:#222;border-radius:3px;overflow:hidden;">
+                  <div style="height:100%;width:${pct}%;background:${p.stock === 0 ? '#EF4444' : p.stock < 15 ? '#FFB800' : '#00FF66'};border-radius:3px;"></div>
+                </div>
+                <span style="font-size:11px;font-weight:700;">${p.stock}</span>
+              </div>
+            </div>
+          </div>
+          <span class="product-stock-badge ${statusClass}">${p.status}</span>
+        </div>
+      `;
+    }).join('');
   }
 
-  // Toast notification helper
-  function showToast(message) {
-    let existingToast = document.querySelector('.toast-notification');
-    if (existingToast) existingToast.remove();
+  function renderMerchantOrders() {
+    const list = document.getElementById("merchant-orders-full-list");
+    if (!list) return;
+    list.innerHTML = MOCK_DATA.merchantDashboard.recentOrders.map(o => `
+      <div class="merchant-order-row" style="padding:16px;">
+        <img src="${o.image}" alt="${o.product}" loading="lazy" style="width:48px;height:48px;">
+        <div class="merchant-order-info">
+          <h4>${o.product}</h4>
+          <p>${o.id} • ${o.client} • ${formatCurrency(o.price)}</p>
+        </div>
+        <span class="status-badge ${o.statusClass}">${o.status}</span>
+      </div>
+    `).join('');
+  }
 
-    const toast = document.createElement('div');
-    toast.className = 'toast-notification';
-    toast.innerHTML = `
-      <span class="material-icons" style="font-size: 18px; color: #00FF66;">check_circle</span>
-      <span>${message}</span>
+  function renderMerchantFinance() {
+    const f = MOCK_DATA.merchantFinance;
+    renderBarChart("merchant-revenue-chart", f.monthlyRevenue, f.months);
+
+    const list = document.getElementById("merchant-transactions-list");
+    if (!list) return;
+    list.innerHTML = f.transactions.map(t => {
+      const iconClass = t.amount > 0 ? 'sale' : t.type === 'Reembolso' ? 'refund' : 'withdrawal';
+      const icon = t.amount > 0 ? 'add_circle' : t.type === 'Reembolso' ? 'remove_circle' : 'arrow_downward';
+      return `
+        <div class="transaction-item">
+          <div class="transaction-icon ${iconClass}"><span class="material-icons">${icon}</span></div>
+          <div class="transaction-info"><h4>${t.type}</h4><p>${t.desc} • ${t.date}</p></div>
+          <div class="transaction-amount ${t.amount > 0 ? 'positive' : 'negative'}">${t.amount > 0 ? '+' : ''}${formatCurrency(Math.abs(t.amount))}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderMerchantReports() {
+    const insights = document.getElementById("merchant-report-insights");
+    if (!insights) return;
+    insights.innerHTML = MOCK_DATA.merchantDashboard.insights.map(i => `
+      <div class="insight-row">
+        <span class="insight-label">${i.category}</span>
+        <div class="insight-bar"><div class="insight-bar-fill" style="width:${i.percentage}%;"></div></div>
+        <span class="insight-pct">${i.percentage}%</span>
+      </div>
+    `).join('');
+  }
+
+  function renderMerchantPromos() {
+    const list = document.getElementById("merchant-promos-list");
+    if (!list) return;
+    list.innerHTML = MOCK_DATA.merchantPromos.map(p => `
+      <div class="promo-item">
+        <div class="promo-item-header">
+          <h4>${p.name}</h4>
+          <span class="promo-discount-tag">${p.discount}</span>
+        </div>
+        <div class="promo-item-meta">
+          <span>${p.start} - ${p.end}</span>
+          <span class="status-badge ${p.status === 'Ativa' ? 'delivered' : p.status === 'Agendada' ? 'transit' : 'cancelled'}">${p.status}</span>
+        </div>
+        <div class="promo-item-stats">
+          <span><strong>${p.products}</strong> produtos</span>
+          <span><strong>${p.views.toLocaleString()}</strong> visualizações</span>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderMerchantCustomerChats() {
+    const list = document.getElementById("merchant-customer-chats");
+    if (!list) return;
+    list.innerHTML = MOCK_DATA.merchantCustomerChats.map(c => `
+      <div class="chat-contact-item" onclick="navigateTo('merchant-chat-meljad')">
+        <div class="chat-avatar" style="background:${c.online ? 'rgba(0,255,102,0.15)' : 'rgba(148,163,184,0.15)'}; color:${c.online ? '#00FF66' : '#94A3B8'};">${c.avatar}</div>
+        <div class="chat-contact-info">
+          <h4>${c.customer}</h4>
+          <p>${c.lastMsg}</p>
+        </div>
+        <div class="chat-contact-meta">
+          <span class="chat-contact-time">${c.time}</span>
+          ${c.unread > 0 ? `<span class="chat-unread-badge">${c.unread}</span>` : ''}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ═══ DRIVER RENDERS ═══
+  function renderDriverDashboard() {
+    const d = MOCK_DATA.driverDashboard;
+    const kpi = document.getElementById("driver-kpi-container");
+    if (!kpi) return;
+
+    kpi.innerHTML = `
+      <div class="kpi-card"><div class="kpi-card-left"><div class="kpi-icon-box" style="background:rgba(0,255,102,0.1);color:#00FF66;"><span class="material-icons">payments</span></div><div class="kpi-info"><span class="kpi-label">Ganhos Hoje</span><span class="kpi-value">${formatCurrency(d.todayEarnings)}</span></div></div><span class="kpi-period">${d.completed}/${d.todayDeliveries}</span></div>
+      <div class="kpi-card"><div class="kpi-card-left"><div class="kpi-icon-box" style="background:rgba(255,184,0,0.1);color:#FFB800;"><span class="material-icons">star</span></div><div class="kpi-info"><span class="kpi-label">Avaliação</span><span class="kpi-value">${d.rating}</span></div></div><span class="kpi-period">${d.totalDeliveries} entregas</span></div>
     `;
-    document.querySelector('.app-container').appendChild(toast);
 
-    setTimeout(() => {
-      toast.classList.add('show');
-    }, 10);
-
-    setTimeout(() => {
-      toast.classList.remove('show');
-      setTimeout(() => toast.remove(), 300);
-    }, 3000);
+    // Current delivery
+    const currentDel = document.getElementById("driver-current-delivery");
+    if (currentDel) {
+      const active = MOCK_DATA.driverDeliveries.find(d => d.status === "Em Andamento");
+      if (active) {
+        currentDel.innerHTML = `
+          <h4 class="section-title" style="padding:0 16px;margin-bottom:8px;">Entrega Atual</h4>
+          <div class="current-delivery-card">
+            <div class="current-delivery-header"><h4>${active.customer}</h4><span class="status-badge transit">Em Andamento</span></div>
+            <div class="current-delivery-address"><span class="material-icons" style="font-size:14px;color:#00FF66;">place</span> ${active.address}</div>
+            <div class="current-delivery-progress"><div class="current-delivery-progress-fill"></div></div>
+            <div class="current-delivery-eta">ETA: ${active.estimatedTime} • ${formatCurrency(active.payment)}</div>
+          </div>
+        `;
+      }
+    }
   }
 
-  // Run initial calculations
+  function renderDriverDeliveries() {
+    const list = document.getElementById("driver-deliveries-list");
+    if (!list) return;
+    list.innerHTML = MOCK_DATA.driverDeliveries.map(d => `
+      <div class="delivery-card ${d.priority === 'urgent' ? 'urgent' : ''}" onclick="navigateTo('driver-accept')">
+        <div class="delivery-card-header">
+          <h4>${d.customer}</h4>
+          <span class="delivery-card-payment">${formatCurrency(d.payment)}</span>
+        </div>
+        <div class="delivery-card-address"><span class="material-icons" style="font-size:14px;">place</span> ${d.address}</div>
+        <div class="delivery-card-stats">
+          <span><span class="material-icons">straighten</span> ${d.distance}</span>
+          <span><span class="material-icons">schedule</span> ${d.estimatedTime}</span>
+          <span><span class="material-icons">shopping_bag</span> ${d.items} ${d.items === 1 ? 'item' : 'itens'}</span>
+          <span class="status-badge ${d.status === 'Em Andamento' ? 'transit' : 'delivered'}" style="margin-left:auto;">${d.status}</span>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderDriverSchedule() {
+    const grid = document.getElementById("driver-schedule-grid");
+    if (!grid) return;
+    grid.innerHTML = MOCK_DATA.driverSchedule.map(day => `
+      <div class="schedule-day-card">
+        <div class="schedule-day-header">
+          <span class="schedule-day-name">${day.day}</span>
+          <span class="schedule-day-date">${day.date} Jul</span>
+        </div>
+        <div class="schedule-slots">
+          ${day.slots.map(s => `<button class="schedule-slot ${s.active ? 'active' : ''}">${s.time}</button>`).join('')}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderDriverHistory() {
+    const list = document.getElementById("driver-history-list");
+    if (!list) return;
+    list.innerHTML = MOCK_DATA.driverHistory.map(h => `
+      <div class="driver-history-item">
+        <div class="kpi-icon-box" style="background:rgba(0,255,102,0.1);color:#00FF66;width:40px;height:40px;flex-shrink:0;border-radius:10px;">
+          <span class="material-icons" style="font-size:20px;">check_circle</span>
+        </div>
+        <div class="driver-history-info">
+          <h4>${h.customer}</h4>
+          <p>${h.id} • ${h.date}, ${h.time}</p>
+        </div>
+        <div style="text-align:right;">
+          <div class="driver-history-earning">${formatCurrency(h.earnings)}</div>
+          <div class="driver-history-rating">${'⭐'.repeat(h.rating)}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderDriverEarnings() {
+    const e = MOCK_DATA.driverEarnings;
+    renderBarChart("driver-earnings-chart", e.weeklyChart, e.weekDays);
+
+    const list = document.getElementById("driver-bonuses-list");
+    if (!list) return;
+    list.innerHTML = e.bonuses.map(b => `
+      <div class="bonus-item">
+        <div class="bonus-icon"><span class="material-icons" style="font-size:18px;">emoji_events</span></div>
+        <div class="bonus-info"><h4>${b.name}</h4><p>${b.desc}</p></div>
+        <div class="bonus-value">+${formatCurrency(b.value)}</div>
+      </div>
+    `).join('');
+  }
+
+  // ═══ SUPPORT RENDERS ═══
+  function renderSupportDashboard() {
+    const d = MOCK_DATA.supportDashboard;
+    const kpi = document.getElementById("support-kpi-container");
+    if (!kpi) return;
+
+    kpi.innerHTML = `
+      <div class="kpi-card"><div class="kpi-card-left"><div class="kpi-icon-box" style="background:rgba(239,68,68,0.1);color:#EF4444;"><span class="material-icons">confirmation_number</span></div><div class="kpi-info"><span class="kpi-label">Chamados Abertos</span><span class="kpi-value">${d.openTickets}</span></div></div><span class="kpi-period">Hoje</span></div>
+      <div class="kpi-card"><div class="kpi-card-left"><div class="kpi-icon-box" style="background:rgba(0,255,102,0.1);color:#00FF66;"><span class="material-icons">check_circle</span></div><div class="kpi-info"><span class="kpi-label">Resolvidos Hoje</span><span class="kpi-value">${d.resolvedToday}</span></div></div><span class="kpi-badge-green">✓</span></div>
+      <div class="kpi-card"><div class="kpi-card-left"><div class="kpi-icon-box" style="background:rgba(0,191,255,0.1);color:#00BFFF;"><span class="material-icons">speed</span></div><div class="kpi-info"><span class="kpi-label">Tempo Médio</span><span class="kpi-value">${d.avgResponseTime}</span></div></div><span class="kpi-period">resposta</span></div>
+      <div class="kpi-card"><div class="kpi-card-left"><div class="kpi-icon-box" style="background:rgba(255,184,0,0.1);color:#FFB800;"><span class="material-icons">sentiment_satisfied</span></div><div class="kpi-info"><span class="kpi-label">Satisfação</span><span class="kpi-value">${d.satisfactionRate}%</span></div></div><span class="kpi-badge-green">↑</span></div>
+    `;
+
+    // Ticket type bars
+    const bars = document.getElementById("support-ticket-type-bars");
+    if (bars) {
+      bars.innerHTML = d.ticketsByType.map(t => `
+        <div class="ticket-type-row">
+          <span class="ticket-type-label">${t.type}</span>
+          <div class="ticket-type-bar"><div class="ticket-type-bar-fill" style="width:${(t.count / 47) * 100}%;background:${t.color};"></div></div>
+          <span class="ticket-type-count">${t.count}</span>
+        </div>
+      `).join('');
+    }
+
+    // Urgent tickets
+    const urgent = document.getElementById("support-urgent-tickets");
+    if (urgent) {
+      const urgentTickets = MOCK_DATA.supportTickets.filter(t => t.priority === "Alta");
+      urgent.innerHTML = urgentTickets.map(t => `
+        <div class="merchant-order-row">
+          <div class="chat-avatar" style="background:rgba(239,68,68,0.15);color:#EF4444;font-size:11px;">${t.avatar}</div>
+          <div class="merchant-order-info"><h4>${t.subject}</h4><p>${t.customer} • ${t.time}</p></div>
+          <span class="priority-badge alta">${t.priority}</span>
+        </div>
+      `).join('');
+    }
+  }
+
+  function renderSupportTickets() {
+    const list = document.getElementById("support-tickets-list");
+    if (!list) return;
+    list.innerHTML = MOCK_DATA.supportTickets.map(t => `
+      <div class="ticket-item">
+        <div class="ticket-item-header">
+          <h4>${t.subject}</h4>
+          <span class="priority-badge ${t.priority.toLowerCase()}">${t.priority}</span>
+        </div>
+        <div class="ticket-item-meta">
+          <span>${t.customer}</span>
+          <span class="ticket-type-badge">${t.type}</span>
+          <span>${t.time}</span>
+          <span class="status-badge ${t.status === 'Aberto' ? 'pending' : 'transit'}" style="margin-left:auto;">${t.status}</span>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderSupportServiceTickets() {
+    const renderFilteredTickets = (containerId, type) => {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      const tickets = MOCK_DATA.supportTickets.filter(t => t.type === type);
+      container.innerHTML = tickets.map(t => `
+        <div class="ticket-item">
+          <div class="ticket-item-header"><h4>${t.subject}</h4><span class="priority-badge ${t.priority.toLowerCase()}">${t.priority}</span></div>
+          <div class="ticket-item-meta"><span>${t.customer}</span><span>${t.time}</span><span class="status-badge ${t.status === 'Aberto' ? 'pending' : 'transit'}" style="margin-left:auto;">${t.status}</span></div>
+        </div>
+      `).join('');
+    };
+    renderFilteredTickets("support-customer-tickets", "Cliente");
+    renderFilteredTickets("support-merchant-tickets", "Comerciante");
+    renderFilteredTickets("support-driver-tickets", "Entregador");
+  }
+
+  function renderSupportHistory() {
+    const list = document.getElementById("support-history-list");
+    if (!list) return;
+    list.innerHTML = MOCK_DATA.supportHistory.map(h => `
+      <div class="support-history-item">
+        <h4>${h.subject}</h4>
+        <p>${h.customer} (${h.type})</p>
+        <div class="support-history-meta">
+          <span>Resolvido por ${h.resolvedBy} em ${h.duration}</span>
+          <span>${'⭐'.repeat(h.satisfaction)} • ${h.date}</span>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderSupportTeamChat() {
+    const list = document.getElementById("support-team-chat-list");
+    if (!list) return;
+    list.innerHTML = MOCK_DATA.meljadTeam.map(m => `
+      <div class="chat-contact-item">
+        <div class="chat-avatar" style="background:${m.color}22;color:${m.color};">${m.avatar}</div>
+        <div class="chat-contact-info">
+          <h4>${m.name}</h4>
+          <p>${m.role} da MELJAD</p>
+        </div>
+        <span class="status-dot ${m.online ? 'online' : 'offline'}"></span>
+      </div>
+    `).join('');
+  }
+
+  // ═══ ADMIN RENDERS ═══
+  function renderAdminDashboard() {
+    const d = MOCK_DATA.adminDashboard;
+    const stats = document.getElementById("admin-platform-stats");
+    if (!stats) return;
+    stats.innerHTML = d.platformStats.map(s => `
+      <div class="admin-stat-card">
+        <span class="material-icons">${s.icon}</span>
+        <div class="admin-stat-value">${s.value}</div>
+        <div class="admin-stat-label">${s.label}</div>
+        <div class="admin-stat-trend">${s.trend}</div>
+      </div>
+    `).join('');
+
+    renderBarChart("admin-users-chart", d.userGrowth, d.growthMonths);
+  }
+
+  function renderAdminUsers() {
+    const list = document.getElementById("admin-users-list");
+    if (!list) return;
+    list.innerHTML = MOCK_DATA.adminUsers.map(u => `
+      <div class="admin-table-item">
+        <div class="admin-table-item-header">
+          <h4>${u.name}</h4>
+          <span class="status-badge ${u.status === 'Ativo' ? 'delivered' : 'cancelled'}">${u.status}</span>
+        </div>
+        <p>${u.email}</p>
+        <div class="admin-table-item-meta">
+          <span>${u.type}</span><span>${u.orders} pedidos</span><span>Desde ${u.joined}</span>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderAdminMerchants() {
+    const list = document.getElementById("admin-merchants-list");
+    if (!list) return;
+    list.innerHTML = MOCK_DATA.adminMerchants.map(m => `
+      <div class="admin-table-item">
+        <div class="admin-table-item-header">
+          <h4>${m.name}</h4>
+          <span class="status-badge ${m.status === 'Verificado' ? 'delivered' : 'pending'}">${m.status}</span>
+        </div>
+        <p>Proprietário: ${m.owner}</p>
+        <div class="admin-table-item-meta">
+          <span>${m.products} produtos</span><span>Vendas: ${m.sales}</span>${m.rating > 0 ? `<span>⭐ ${m.rating}</span>` : ''}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderAdminDrivers() {
+    const list = document.getElementById("admin-drivers-list");
+    if (!list) return;
+    list.innerHTML = MOCK_DATA.adminDrivers.map(d => `
+      <div class="admin-table-item">
+        <div class="admin-table-item-header">
+          <h4>${d.name}</h4>
+          <span class="status-badge ${d.status === 'Online' ? 'delivered' : d.status === 'Pendente' ? 'pending' : 'cancelled'}">${d.status}</span>
+        </div>
+        <p>Veículo: ${d.vehicle}</p>
+        <div class="admin-table-item-meta">
+          <span>${d.deliveries} entregas</span>${d.rating > 0 ? `<span>⭐ ${d.rating}</span>` : ''}<span>${d.earnings}</span>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderAdminApprovals() {
+    const list = document.getElementById("admin-approvals-list");
+    if (!list) return;
+    list.innerHTML = MOCK_DATA.adminApprovals.map(a => `
+      <div class="approval-card">
+        <div class="approval-header">
+          <span class="approval-type-badge ${a.type === 'Comerciante' ? 'merchant' : 'driver'}">${a.type}</span>
+          <span style="font-size:10px;color:var(--text-muted);">${a.date}</span>
+        </div>
+        <h4>${a.name}</h4>
+        <p>${a.type === 'Comerciante' ? 'Proprietário: ' + a.owner : 'Veículo: ' + a.vehicle}</p>
+        <p>Docs: ${a.docs}</p>
+        <div class="approval-actions">
+          <button class="btn-deny">Recusar</button>
+          <button class="btn-approve">Aprovar</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderAdminProducts() {
+    const list = document.getElementById("admin-products-list");
+    if (!list) return;
+    list.innerHTML = MOCK_DATA.merchantProducts.map(p => {
+      const statusClass = p.stock === 0 ? 'out' : p.stock < 15 ? 'low' : 'active';
+      return `
+        <div class="merchant-product-item">
+          <img src="${p.image}" alt="${p.name}" loading="lazy">
+          <div class="merchant-product-info"><h4>${p.name}</h4><p>${p.category} • Estoque: ${p.stock}</p><div class="product-price-small">${formatCurrency(p.price)}</div></div>
+          <span class="product-stock-badge ${statusClass}">${p.status}</span>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderAdminFinance() {
+    const f = MOCK_DATA.adminFinance;
+    renderBarChart("admin-finance-chart", f.monthlyData, f.months);
+  }
+
+  function renderAdminChat() {
+    // Team grid
+    const teamGrid = document.getElementById("meljad-team-grid");
+    if (teamGrid) {
+      teamGrid.innerHTML = MOCK_DATA.meljadTeam.map(m => `
+        <div class="team-member-card">
+          <span class="team-online-dot ${m.online ? 'online' : 'offline'}"></span>
+          <div class="team-member-avatar" style="background:${m.color}22;color:${m.color};">${m.avatar}</div>
+          <div class="team-member-name">${m.name}</div>
+          <div class="team-member-role">${m.role}</div>
+        </div>
+      `).join('');
+    }
+
+    // Chat channels
+    const channels = document.getElementById("admin-chat-channels");
+    if (channels) {
+      channels.innerHTML = MOCK_DATA.adminChatChannels.map(c => `
+        <div class="chat-contact-item">
+          <div class="chat-avatar meljad-avatar">${c.name.charAt(0)}</div>
+          <div class="chat-contact-info">
+            <h4>${c.name}</h4>
+            <p>${c.lastMsg}</p>
+          </div>
+          <div class="chat-contact-meta">
+            <span class="chat-contact-time">${c.time}</span>
+            ${c.unread > 0 ? `<span class="chat-unread-badge">${c.unread}</span>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+  }
+
+  function renderAdminMessages() {
+    const channels = document.getElementById("admin-message-channels");
+    if (!channels) return;
+    channels.innerHTML = MOCK_DATA.adminChatChannels.map(c => `
+      <div class="chat-contact-item" onclick="navigateTo('admin-chat')">
+        <div class="chat-avatar" style="background:rgba(0,255,102,0.15);color:#00FF66;">${c.name.charAt(0)}</div>
+        <div class="chat-contact-info">
+          <h4>${c.name}</h4>
+          <p>${c.lastMsg}</p>
+        </div>
+        <div class="chat-contact-meta">
+          <span class="chat-contact-time">${c.time}</span>
+          ${c.unread > 0 ? `<span class="chat-unread-badge">${c.unread}</span>` : ''}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ═══ HEADER NOTIFICATIONS / CART BUTTONS ═══
+  if (headerNotifBtn) {
+    headerNotifBtn.addEventListener("click", () => {
+      const role = state.currentRole;
+      if (role === "consumer") navigateTo("consumer-notifications");
+    });
+  }
+  if (headerCartBtn) {
+    headerCartBtn.addEventListener("click", () => navigateTo("consumer-cart"));
+  }
+
+  // ═══ START ═══
   init();
-  setupDevPageChips();
+
+  // Hide header and nav on login
+  document.getElementById("app-header").style.display = "none";
+  bottomNav.style.display = "none";
 });

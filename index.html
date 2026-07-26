@@ -4,15 +4,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MELJAD Marketplace - Protótipo Premium</title>
-  <!-- Material Icons & Google Fonts -->
+  <title>MELJAD — Mercados e Lojas Juntos Digitalmente</title>
+  <meta name="description" content="MELJAD Marketplace — Plataforma completa para consumidores, comerciantes, entregadores, suporte e administradores.">
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 
 <body>
 
-  <!-- Phone/Mobile Emulator Container -->
   <div class="app-container">
 
     <!-- SIDEBAR OVERLAY -->
@@ -24,72 +23,121 @@
         <img src="images/logo.svg" alt="MELJAD" style="height: 24px;">
         <button id="close-sidebar-btn" class="icon-btn"><span class="material-icons">close</span></button>
       </div>
-      <div class="sidebar-menu">
-        <a href="#" onclick="navigateTo('home'); document.getElementById('close-sidebar-btn').click();"
-          class="sidebar-link"><span class="material-icons">home</span> Início</a>
-        <a href="#" onclick="navigateTo('categories'); document.getElementById('close-sidebar-btn').click();"
-          class="sidebar-link"><span class="material-icons">grid_view</span> Categorias</a>
-        <a href="#" onclick="navigateTo('offers'); document.getElementById('close-sidebar-btn').click();" class="sidebar-link"><span class="material-icons">local_offer</span> Ofertas</a>
-        <a href="#" onclick="navigateTo('dashboard'); document.getElementById('close-sidebar-btn').click();"
-          class="sidebar-link"><span class="material-icons">storefront</span> Painel de Vendas</a>
-        <div class="sidebar-divider"></div>
-        <a href="#" onclick="showDevPage('Configurações'); document.getElementById('close-sidebar-btn').click();"
-          class="sidebar-link"><span class="material-icons">settings</span> Configurações</a>
-        <a href="#" onclick="showDevPage('Central de Ajuda'); document.getElementById('close-sidebar-btn').click();"
-          class="sidebar-link"><span class="material-icons">help_outline</span> Ajuda</a>
+      <div class="sidebar-menu" id="sidebar-menu-items">
+        <!-- Dynamically populated based on role -->
       </div>
     </div>
 
-    <!-- DYNAMIC HEADER - HOME (YELLOW THEME) -->
-    <header id="app-header-home" class="header-home">
-      <button class="icon-btn btn-open-sidebar" aria-label="Menu">
-        <span class="material-icons" style="font-size: 28px; font-weight: bold;">menu</span>
+    <!-- DYNAMIC HEADER -->
+    <header id="app-header" class="app-header">
+      <button class="icon-btn btn-open-sidebar" aria-label="Menu" id="btn-open-sidebar">
+        <span class="material-icons" style="font-size: 26px;">menu</span>
       </button>
-      <div class="logo-box-img">
-        <img src="images/logo-icon.svg" alt="MELJAD Logo" class="app-header-logo-icon">
+      <div class="header-center">
+        <img src="images/logo-icon.svg" alt="MELJAD" class="app-header-logo-icon">
+        <span class="header-role-badge" id="header-role-badge"></span>
       </div>
       <div class="actions-right">
-        <button class="icon-btn" id="header-search-trigger" aria-label="Pesquisar">
-          <span class="material-icons" style="font-size: 24px;">search</span>
-        </button>
-        <button class="icon-btn" onclick="navigateTo('cart')" aria-label="Carrinho">
-          <span class="material-icons" style="font-size: 24px;">shopping_cart</span>
-          <span class="cart-badge" id="cart-badge-count-home">3</span>
-        </button>
-      </div>
-    </header>
-
-    <!-- DYNAMIC HEADER - STANDARD (OLIVE GREEN THEME) -->
-    <header id="app-header-standard" class="header-standard" style="display: none;">
-      <button class="icon-btn btn-open-sidebar" aria-label="Menu">
-        <span class="material-icons">menu</span>
-      </button>
-      <div class="logo-text-img">
-        <img src="images/logo-icon.svg" alt="MELJAD Logo" class="app-header-logo-icon">
-      </div>
-      <div class="actions-right">
-        <button class="icon-btn" id="header-user-icon" aria-label="Conta" style="display: none;"
-          onclick="showDevPage('Minha Conta')">
-          <span class="material-icons">person</span>
-        </button>
-        <button class="icon-btn" id="header-notification-icon" aria-label="Notificações" style="display: none;"
-          onclick="showDevPage('Notificações')">
+        <button class="icon-btn" id="header-notifications-btn" aria-label="Notificações" style="display:none;">
           <span class="material-icons">notifications</span>
-          <span class="cart-badge" style="background: red; width: 6px; height: 6px; top: 0; right: 0;"></span>
+          <span class="notif-dot" id="header-notif-dot"></span>
         </button>
-        <button class="icon-btn" onclick="navigateTo('cart')" aria-label="Carrinho">
+        <button class="icon-btn" id="header-cart-btn" aria-label="Carrinho" style="display:none;">
           <span class="material-icons">shopping_cart</span>
-          <span class="cart-badge" id="cart-badge-count-standard">3</span>
+          <span class="cart-badge" id="cart-badge-count">3</span>
         </button>
       </div>
     </header>
 
-    <!-- MAIN SCROLLABLE CONTENT VIEW -->
-    <main class="screen-content">
+    <!-- MAIN SCROLLABLE CONTENT -->
+    <main class="screen-content" id="screen-content">
 
-      <!-- ================= SCREEN 1: HOME ================= -->
-      <section id="screen-home" class="screen active">
-        <!-- Split Hero Banner Carousel -->
+      <!-- ═══════════════════ LOGIN SCREEN ═══════════════════ -->
+      <section id="screen-login" class="screen active">
+        <div class="login-container">
+          <div class="login-logo-area">
+            <img src="images/logo.svg" alt="MELJAD" class="login-logo">
+            <p class="login-tagline">Mercados e Lojas Juntos Digitalmente</p>
+          </div>
+
+          <div class="login-card">
+            <div class="login-tabs">
+              <button class="login-tab active" data-tab="login">Entrar</button>
+              <button class="login-tab" data-tab="register">Cadastrar</button>
+            </div>
+
+            <!-- Login Form -->
+            <div id="login-form" class="login-form-panel active">
+              <div class="input-group">
+                <span class="material-icons input-icon">email</span>
+                <input type="email" id="login-email" placeholder="Seu e-mail" value="usuario@meljad.com">
+              </div>
+              <div class="input-group">
+                <span class="material-icons input-icon">lock</span>
+                <input type="password" id="login-password" placeholder="Sua senha" value="••••••••">
+              </div>
+              <a href="#" class="forgot-link">Esqueceu a senha?</a>
+            </div>
+
+            <!-- Register Form -->
+            <div id="register-form" class="login-form-panel">
+              <div class="input-group">
+                <span class="material-icons input-icon">person</span>
+                <input type="text" placeholder="Nome completo">
+              </div>
+              <div class="input-group">
+                <span class="material-icons input-icon">email</span>
+                <input type="email" placeholder="Seu e-mail">
+              </div>
+              <div class="input-group">
+                <span class="material-icons input-icon">phone</span>
+                <input type="tel" placeholder="Telefone">
+              </div>
+              <div class="input-group">
+                <span class="material-icons input-icon">lock</span>
+                <input type="password" placeholder="Criar senha">
+              </div>
+            </div>
+
+            <!-- Role Selector -->
+            <div class="role-selector">
+              <p class="role-selector-label">Entrar como:</p>
+              <div class="role-options" id="role-options">
+                <button class="role-option active" data-role="consumer">
+                  <span class="material-icons">person</span>
+                  <span>Consumidor</span>
+                </button>
+                <button class="role-option" data-role="merchant">
+                  <span class="material-icons">storefront</span>
+                  <span>Comerciante</span>
+                </button>
+                <button class="role-option" data-role="driver">
+                  <span class="material-icons">local_shipping</span>
+                  <span>Entregador</span>
+                </button>
+                <button class="role-option" data-role="support">
+                  <span class="material-icons">headset_mic</span>
+                  <span>Suporte</span>
+                </button>
+                <button class="role-option" data-role="admin">
+                  <span class="material-icons">admin_panel_settings</span>
+                  <span>Admin</span>
+                </button>
+              </div>
+            </div>
+
+            <button class="btn-login" id="btn-login">
+              <span>Acessar Plataforma</span>
+              <span class="material-icons" style="font-size:18px;">arrow_forward</span>
+            </button>
+          </div>
+
+          <p class="login-footer-text">© 2026 MELJAD. Todos os direitos reservados.</p>
+        </div>
+      </section>
+
+      <!-- ═══════════════════ CONSUMER: HOME ═══════════════════ -->
+      <section id="screen-consumer-home" class="screen">
         <div class="home-banner-carousel">
           <div class="banner-half banner-left">
             <div>
@@ -100,685 +148,1197 @@
           <div class="banner-half banner-right">
             <div>
               <span class="banner-text-small">Nova Estação</span>
-              <h2 class="banner-text-large">Edição de Moda</h2>
-              <a href="#" class="banner-btn-pill" onclick="navigateTo('categories')">Explorar Estilos</a>
+              <h2 class="banner-text-large">Edição Moda</h2>
+              <a href="#" class="banner-btn-pill" onclick="navigateTo('consumer-categories')">Explorar</a>
             </div>
           </div>
-          <div class="carousel-indicators">
-            <div class="indicator active"></div>
-            <div class="indicator"></div>
-          </div>
         </div>
 
-        <!-- Principais Categorias -->
         <h3 class="section-title">Principais Categorias</h3>
-        <div class="categories-scroll" id="home-categories-list">
-          <!-- Dynamically populated -->
-        </div>
+        <div class="categories-scroll" id="home-categories-list"></div>
 
-        <!-- Ofertas do Dia -->
         <div class="offers-header">
-          <h3 class="section-title" style="margin-bottom: 0;">Ofertas do Dia</h3>
+          <h3 class="section-title" style="margin-bottom:0;">Ofertas do Dia</h3>
           <div class="timer-pill">
-            <span class="material-icons" style="font-size: 14px;">schedule</span>
+            <span class="material-icons" style="font-size:14px;">schedule</span>
             <span id="countdown-timer">Termina em 05:22:17</span>
           </div>
-          <a href="#" class="view-all-link" onclick="navigateTo('offers')">Ver Todo</a>
         </div>
+        <div class="offers-grid" id="home-offers-list"></div>
 
-        <div class="offers-grid" id="home-offers-list">
-          <!-- Dynamically populated -->
+        <div class="offers-header" style="margin-top:24px;">
+          <h3 class="section-title" style="margin-bottom:0;">Recomendados</h3>
+          <span class="product-badge-green" style="position:static;font-size:8px;margin-left:8px;">PATROCINADOS</span>
         </div>
+        <div class="offers-grid" id="home-sponsored-list"></div>
 
-        <!-- Vitrine Patrocinados -->
-        <div class="offers-header" style="margin-top: 24px;">
-          <h3 class="section-title" style="margin-bottom: 0;">Recomendados para Você</h3>
-          <span class="product-badge-green"
-            style="position: static; font-size: 8px; margin-left: 8px;">PATROCINADOS</span>
-        </div>
-        <div class="offers-grid" id="home-sponsored-list">
-          <!-- Dynamically populated -->
-        </div>
-
-        <!-- Descubra Mais -->
-        <h3 class="section-title" style="margin-top: 24px;">Descubra Mais</h3>
         <div class="discover-grid">
-          <div class="seller-banner" onclick="navigateTo('dashboard')">
+          <div class="seller-banner" onclick="navigateTo('merchant-dashboard')">
             <h3>Centro de Vendedores<br>MELJAD</h3>
-            <p>Abra sua loja hoje e alcance milhões de clientes em todo o mundo com nossas ferramentas.</p>
+            <p>Abra sua loja hoje e alcance milhões de clientes.</p>
             <button>Começar a Vender</button>
           </div>
           <div class="promo-row">
-            <div class="promo-card yellow-card" onclick="showDevPage('Entrega no Mesmo Dia')">
+            <div class="promo-card yellow-card">
               <span class="material-icons">bolt</span>
               <h4>Entrega no Mesmo Dia</h4>
-              <p>Disponível em cidades selecionadas para membros MELJAD Prime.</p>
+              <p>Disponível para membros MELJAD Prime.</p>
             </div>
-            <div class="promo-card pink-card" onclick="showDevPage('Recompensas Diárias')">
+            <div class="promo-card pink-card">
               <span class="material-icons">stars</span>
-              <h4>Recompensas Diárias</h4>
-              <p>Acumule moedas em cada compra e economize muito.</p>
+              <h4>Recompensas</h4>
+              <p>Acumule moedas em cada compra.</p>
             </div>
           </div>
         </div>
-
-        <!-- Seleção de Luxo -->
-        <div class="luxury-banner">
-          <h3>Seleção de Luxo</h3>
-          <p>Marcas premium selecionadas para o estilo de vida sofisticado.</p>
-          <button class="luxury-arrow-btn" aria-label="Ver Coleção" onclick="showDevPage('Seleção de Luxo')">
-            <span class="material-icons">arrow_forward</span>
-          </button>
-          <div class="carousel-indicators" style="left: 24px; transform: none; bottom: 24px;">
-            <div class="indicator active" style="width: 24px;"></div>
-            <div class="indicator"></div>
-            <div class="indicator"></div>
-          </div>
-        </div>
-
-        <!-- Footer -->
-        <footer class="footer">
-          <img src="images/logo.svg" alt="MELJAD Logo" class="app-footer-logo">
-          <p class="footer-text">Sua plataforma global para tudo o que você precisa, de itens básicos diários a mimos de
-            luxo.</p>
-
-          <div class="social-icons">
-            <a href="#" class="social-icon" aria-label="Web" onclick="showDevPage('Website Externo')"><span
-                class="material-icons">language</span></a>
-            <a href="#" class="social-icon" aria-label="Instagram" onclick="showDevPage('Instagram')"><span
-                class="material-icons">photo_camera</span></a>
-          </div>
-
-          <div class="footer-links-group">
-            <h4 class="footer-links-title">Atendimento ao Cliente</h4>
-            <ul class="footer-links-list">
-              <li><a href="#" onclick="showDevPage('Central de Ajuda')">Central de Ajuda</a></li>
-              <li><a href="#" onclick="showDevPage('Rastreamento de Pedidos')">Rastreie seu Pedido</a></li>
-              <li><a href="#" onclick="showDevPage('Trocas e Devoluções')">Trocas e Devoluções</a></li>
-              <li><a href="#" onclick="showDevPage('Guia de Envio')">Guia de Envio</a></li>
-            </ul>
-          </div>
-
-          <div class="footer-links-group">
-            <h4 class="footer-links-title">Sobre a Meljad</h4>
-            <ul class="footer-links-list">
-              <li><a href="#" onclick="showDevPage('Nossa História')">Nossa História</a></li>
-              <li><a href="#" onclick="showDevPage('Carreiras')">Carreiras</a></li>
-              <li><a href="#" onclick="showDevPage('Termos de Serviço')">Termos de Serviço</a></li>
-              <li><a href="#" onclick="showDevPage('Política de Privacidade')">Política de Privacidade</a></li>
-            </ul>
-          </div>
-
-          <div class="seller-cta-box">
-            <h4 class="seller-cta-title">Venda na Meljad</h4>
-            <p class="seller-cta-desc">Comece sua jornada de negócios conosco hoje.</p>
-            <button class="seller-cta-btn" onclick="navigateTo('dashboard')">Torne-se um Vendedor</button>
-          </div>
-
-          <div class="copyright-bar">
-            © 2024 MELJAD Marketplace. Todos os direitos reservados.
-          </div>
-        </footer>
       </section>
 
-      <!-- ================= SCREEN 2: SEARCH / CATEGORIES ================= -->
-      <section id="screen-categories" class="screen">
-        <!-- Search Input Header -->
+      <!-- ═══════════════════ CONSUMER: SEARCH ═══════════════════ -->
+      <section id="screen-consumer-search" class="screen">
         <div class="search-container">
           <div class="search-input-wrapper">
             <span class="material-icons search-icon">search</span>
-            <input type="text" id="category-search-input" value="Smartphones" placeholder="Pesquisar no MELJAD...">
+            <input type="text" id="consumer-search-input" placeholder="Pesquisar no MELJAD...">
           </div>
         </div>
-
-        <!-- Filter Row -->
         <div class="filter-row">
-          <div class="filter-pill" id="filter-cat-btn">Categoria <span class="material-icons"
-              style="font-size: 14px;">expand_more</span></div>
-          <div class="filter-pill active" id="filter-price-btn">Preço: Todos <span class="material-icons"
-              style="font-size: 14px;">expand_more</span></div>
-          <div class="filter-pill" id="filter-rating-btn">Avaliação <span class="material-icons"
-              style="font-size: 14px;">expand_more</span></div>
+          <div class="filter-pill active">Todos</div>
+          <div class="filter-pill">Eletrônicos</div>
+          <div class="filter-pill">Moda</div>
+          <div class="filter-pill">Casa</div>
         </div>
-
-        <!-- Product Listing Grid -->
-        <div class="product-grid" id="search-products-grid">
-          <!-- Dynamically populated -->
-        </div>
-
-        <!-- Load More Button -->
-        <button class="load-more-btn" id="load-more-products-btn" onclick="showDevPage('Mais Resultados')">Carregar Mais
-          Resultados</button>
-
-        <!-- Secondary Footer -->
-        <footer class="footer-secondary">
-          <h4 class="footer-secondary-title">MELJAD Marketplace</h4>
-          <p>Seu destino único para os mais recentes produtos de tecnologia e estilo de vida com entrega rápida e
-            confiável.</p>
-
-          <div class="footer-sec-links">
-            <div>
-              <h5>EMPRESA</h5>
-              <ul>
-                <li><a href="#" onclick="showDevPage('Central de Ajuda')">Central de Ajuda</a></li>
-                <li><a href="#" onclick="showDevPage('Termos de Serviço')">Termos de Serviço</a></li>
-                <li><a href="#" onclick="showDevPage('Política de Privacidade')">Política de Privacidade</a></li>
-              </ul>
-            </div>
-            <div>
-              <h5>VENDAS</h5>
-              <ul>
-                <li><a href="#" onclick="navigateTo('dashboard')">Venda no Meljad</a></li>
-                <li><a href="#" onclick="navigateTo('dashboard')">Central do Vendedor</a></li>
-                <li><a href="#" onclick="showDevPage('Taxas de Envio')">Taxas de Envio</a></li>
-              </ul>
-            </div>
-          </div>
-
-          <div style="font-weight: 600; margin-bottom: 4px; color: var(--primary-yellow);">MINHA CONTA</div>
-          <ul
-            style="list-style: none; display: flex; flex-direction: column; gap: 4px; opacity: 0.8; margin-bottom: 20px;">
-            <li><a href="#" style="color: white; text-decoration: none;" onclick="showDevPage('Meus Pedidos')">Meus
-                Pedidos</a></li>
-            <li><a href="#" style="color: white; text-decoration: none;"
-                onclick="showDevPage('Configurações')">Configurações</a></li>
-            <li><a href="#" style="color: white; text-decoration: none;"
-                onclick="showDevPage('Suporte ao Cliente')">Suporte</a></li>
-          </ul>
-
-          <div
-            style="text-align: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 12px; font-size: 9px; opacity: 0.6;">
-            © 2024 MELJAD Marketplace. Todos os direitos reservados.
-          </div>
-        </footer>
+        <div class="product-grid" id="search-products-grid"></div>
       </section>
 
-      <!-- ================= SCREEN 3: PRODUCT DETAILS ================= -->
-      <section id="screen-details" class="screen">
-        <!-- Breadcrumbs -->
+      <!-- ═══════════════════ CONSUMER: CATEGORIES ═══════════════════ -->
+      <section id="screen-consumer-categories" class="screen">
+        <div class="page-title-bar">
+          <h2 class="page-title">Categorias</h2>
+          <p class="page-subtitle">Explore todos os departamentos</p>
+        </div>
+        <div class="categories-full-grid" id="categories-full-grid"></div>
+      </section>
+
+      <!-- ═══════════════════ CONSUMER: PRODUCT DETAILS ═══════════════════ -->
+      <section id="screen-consumer-details" class="screen">
         <div class="breadcrumbs">
-          <span>Eletrônicos</span> <span class="material-icons" style="font-size: 10px;">chevron_right</span>
-          <span>Smartphones</span> <span class="material-icons" style="font-size: 10px;">chevron_right</span>
-          <span style="font-weight: 500;">Série Flagship</span>
+          <span>Eletrônicos</span> <span class="material-icons" style="font-size:10px;">chevron_right</span>
+          <span>Smartphones</span> <span class="material-icons" style="font-size:10px;">chevron_right</span>
+          <span style="font-weight:500;">Flagship</span>
         </div>
-
-        <!-- Product Image Gallery -->
         <div class="detail-gallery">
-          <div class="main-image-box">
-            <img id="detail-main-image" src="" alt="Main Product Image">
-          </div>
-          <div class="thumb-row" id="detail-thumbs-container">
-            <!-- Dynamically populated -->
-          </div>
+          <div class="main-image-box"><img id="detail-main-image" src="" alt="Product"></div>
+          <div class="thumb-row" id="detail-thumbs-container"></div>
         </div>
-
-        <!-- Product Details Info -->
         <div class="detail-info-card">
           <div class="badge-row">
             <span class="yellow-badge-tag" id="detail-badge">MAIS VENDIDO</span>
             <div class="star-rating">
               <span class="material-icons">star</span>
-              <span style="font-weight: bold;" id="detail-rating-number">4.8</span>
-              <span class="rating-text" id="detail-reviews-count">(3.249 avaliações)</span>
+              <span style="font-weight:bold;" id="detail-rating-number">4.8</span>
+              <span class="rating-text" id="detail-reviews-count">(3.249)</span>
             </div>
           </div>
-
-          <h2 class="detail-title" id="detail-title">Smartphone Flagship X1 - 512GB Obsidian Black</h2>
-          <p class="detail-description" id="detail-description">Experimente o futuro da tecnologia móvel com nosso
-            processador mais rápido, sistema avançado de câmera tripla e bateria para o dia todo.</p>
-
+          <h2 class="detail-title" id="detail-title"></h2>
+          <p class="detail-description" id="detail-description"></p>
           <div class="detail-price-box">
-            <div class="detail-old-price" id="detail-old-price">R$ 5.490,00</div>
-            <div class="detail-price" id="detail-price">R$ 4.499,99</div>
-            <div class="detail-savings" id="detail-savings">Economize R$ 990,01 (18% de desconto)</div>
+            <div class="detail-old-price" id="detail-old-price"></div>
+            <div class="detail-price" id="detail-price"></div>
+            <div class="detail-savings" id="detail-savings"></div>
           </div>
-
-          <!-- Simulated Shipping Box -->
           <div class="delivery-info-card">
             <div class="delivery-info-row">
               <span class="material-icons">local_shipping</span>
               <div>
-                <div class="delivery-title" id="delivery-estimate">Entrega estimada para amanhã</div>
-                <div class="delivery-subtitle" id="delivery-cutoff">Hoje dentro de 3h 45m</div>
-              </div>
-            </div>
-            <div class="delivery-info-row">
-              <span class="material-icons">location_on</span>
-              <div>
-                <div class="delivery-title" style="color: var(--accent-blue);" id="delivery-location">Entregar em São
-                  Paulo, 01001-000</div>
+                <div class="delivery-title" id="delivery-estimate"></div>
+                <div class="delivery-subtitle" id="delivery-cutoff"></div>
               </div>
             </div>
           </div>
-
-          <!-- Purchase CTAs -->
-          <button class="btn-buy-now" id="btn-buy-now-trigger">Comprar agora</button>
+          <button class="btn-buy-now" onclick="navigateTo('consumer-payment')">Comprar agora</button>
           <button class="btn-add-cart-outline" id="btn-add-cart-trigger">Adicionar ao carrinho</button>
-
-          <!-- Seller Info -->
-          <div class="seller-box">
-            <div class="seller-left">
-              <span class="material-icons" style="color: var(--text-muted);">storefront</span>
-              <div>
-                <span class="seller-name" id="seller-name">Vendido por TechStore</span>
-                <span class="blue-pill-badge"
-                  style="font-size: 8px; padding: 1px 4px; background-color: #022C22; color: #00FF66;"
-                  id="seller-badge">Vendedor Platinum</span>
-              </div>
-            </div>
-            <a href="#" style="color: #00FF66; text-decoration: none; font-weight: bold;" id="seller-store-link"
-              onclick="showDevPage('Loja do Vendedor')">Visitar Loja</a>
-          </div>
+          <button class="btn-compare-outline" onclick="navigateTo('consumer-compare')">
+            <span class="material-icons" style="font-size:16px;">compare_arrows</span> Comparar Preços
+          </button>
         </div>
-
-        <!-- Destaques do Produto -->
         <div class="highlights-card">
-          <h3 class="highlights-title">Destaques do Produto</h3>
-          <div class="highlights-list" id="detail-highlights-list">
-            <!-- Dynamically populated -->
-          </div>
+          <h3 class="highlights-title">Destaques</h3>
+          <div class="highlights-list" id="detail-highlights-list"></div>
         </div>
-
-        <!-- Customer Reviews -->
         <div class="reviews-card">
           <div class="reviews-header">
-            <h3 class="reviews-title">Avaliações de Clientes</h3>
-            <a href="#" class="view-all-link" style="font-size: 11px;" onclick="showDevPage('Todas as Avaliações')">Ver
-              todas</a>
+            <h3 class="reviews-title">Avaliações</h3>
+            <a href="#" class="view-all-link" onclick="navigateTo('consumer-reviews')">Ver todas</a>
           </div>
-          <div id="detail-reviews-list">
-            <!-- Dynamically populated -->
-          </div>
+          <div id="detail-reviews-list"></div>
         </div>
-
-        <!-- You May Also Like -->
-        <div class="you-may-like-card">
-          <h3 class="highlights-title" style="margin-bottom: 12px;">Você também pode gostar</h3>
-          <div class="like-scroll" id="detail-related-list">
-            <!-- Dynamically populated -->
-          </div>
-        </div>
-
-        <!-- Footer (Secondary type) -->
-        <footer class="footer-secondary" style="margin-top: 12px; background: #000000; padding: 20px 16px;">
-          <img src="images/logo.svg" alt="MELJAD Logo"
-            style="height: 36px; width: auto; display: block; margin-bottom: 8px;">
-          <p style="font-size: 10px; opacity: 0.8; line-height: 1.4; margin-bottom: 16px;">O marketplace mais confiável
-            para todas as suas necessidades de eletrônicos e estilo de vida.</p>
-          <div class="footer-sec-links" style="margin-bottom: 8px;">
-            <div>
-              <h5 style="color: #CBD5E1; font-size: 10px; font-weight: bold;">Atendimento</h5>
-              <ul
-                style="list-style: none; font-size: 10px; opacity: 0.8; display: flex; flex-direction: column; gap: 4px;">
-                <li><a href="#" style="color: white; text-decoration: none;"
-                    onclick="showDevPage('Central de Ajuda')">Central de Ajuda</a></li>
-                <li><a href="#" style="color: white; text-decoration: none;" onclick="showDevPage('Meus Pedidos')">Meus
-                    Pedidos</a></li>
-                <li><a href="#" style="color: white; text-decoration: none;"
-                    onclick="showDevPage('Devoluções')">Devoluções</a></li>
-              </ul>
-            </div>
-            <div>
-              <h5 style="color: #CBD5E1; font-size: 10px; font-weight: bold;">Legal</h5>
-              <ul
-                style="list-style: none; font-size: 10px; opacity: 0.8; display: flex; flex-direction: column; gap: 4px;">
-                <li><a href="#" style="color: white; text-decoration: none;"
-                    onclick="showDevPage('Termos de Serviço')">Termos de Serviço</a></li>
-                <li><a href="#" style="color: white; text-decoration: none;"
-                    onclick="showDevPage('Política de Privacidade')">Política de Privacidade</a></li>
-              </ul>
-            </div>
-          </div>
-          <div style="margin-top: 8px; margin-bottom: 12px;">
-            <h5 style="color: #CBD5E1; font-size: 10px; font-weight: bold;">Parceiros</h5>
-            <div style="font-size: 10px; opacity: 0.8;"><a href="#" style="color: white; text-decoration: none;"
-                onclick="navigateTo('dashboard')">Venda no Meljad</a> | <a href="#"
-                style="color: white; text-decoration: none;"
-                onclick="showDevPage('Programa de Afiliados')">Afiliados</a></div>
-          </div>
-          <div
-            style="text-align: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px; font-size: 8px; opacity: 0.6;">
-            © 2024 MELJAD Marketplace. Todos os direitos reservados.
-          </div>
-        </footer>
       </section>
 
-      <!-- ================= SCREEN 4: SHOPPING CART ================= -->
-      <section id="screen-cart" class="screen">
-        <div class="cart-title-container">
-          <h2 class="cart-title" id="cart-title-text">Carrinho de Compras (3 itens)</h2>
+      <!-- ═══════════════════ CONSUMER: COMPARE PRICES ═══════════════════ -->
+      <section id="screen-consumer-compare" class="screen">
+        <div class="page-title-bar">
+          <button class="back-btn" onclick="navigateTo('consumer-details')"><span class="material-icons">arrow_back</span></button>
+          <div>
+            <h2 class="page-title">Comparar Preços</h2>
+            <p class="page-subtitle">Smartphone Flagship X1</p>
+          </div>
         </div>
+        <div class="compare-list" id="compare-prices-list"></div>
+      </section>
 
-        <div class="cart-list" id="cart-items-list">
-          <!-- Dynamically populated -->
+      <!-- ═══════════════════ CONSUMER: CART ═══════════════════ -->
+      <section id="screen-consumer-cart" class="screen">
+        <div class="page-title-bar">
+          <h2 class="page-title">Carrinho</h2>
+          <span class="page-subtitle" id="cart-title-count">3 itens</span>
         </div>
-
-        <!-- Warranty info -->
+        <div class="cart-list" id="cart-items-list"></div>
         <div class="warranty-box">
           <span class="material-icons">verified_user</span>
           <div class="warranty-text">
             <h5>Garantia Segura MELJAD</h5>
-            <p>Seus itens estão protegidos. Pagamento seguro e garantia de reembolso de 30 dias inclusos em cada compra.
-            </p>
+            <p>Pagamento seguro e garantia de reembolso de 30 dias.</p>
           </div>
         </div>
-
-        <!-- Subtotal / Checkout Bar -->
         <div class="checkout-bar">
           <div class="checkout-total-col">
-            <span class="checkout-total-label">Total do Pagamento</span>
-            <span class="checkout-total-price" id="cart-payment-total">R$ 2.964,55</span>
+            <span class="checkout-total-label">Total</span>
+            <span class="checkout-total-price" id="cart-payment-total">R$ 0,00</span>
           </div>
-          <button class="btn-checkout" id="checkout-trigger-btn">
-            <span>Finalizar Compra</span>
-            <span class="material-icons" style="font-size: 16px;">arrow_forward</span>
+          <button class="btn-checkout" onclick="navigateTo('consumer-payment')">
+            <span>Finalizar</span>
+            <span class="material-icons" style="font-size:16px;">arrow_forward</span>
           </button>
         </div>
       </section>
 
-      <!-- ================= SCREEN 5: SELLER DASHBOARD ================= -->
-      <section id="screen-dashboard" class="screen">
+      <!-- ═══════════════════ CONSUMER: PAYMENT ═══════════════════ -->
+      <section id="screen-consumer-payment" class="screen">
+        <div class="page-title-bar">
+          <button class="back-btn" onclick="navigateTo('consumer-cart')"><span class="material-icons">arrow_back</span></button>
+          <h2 class="page-title">Pagamento</h2>
+        </div>
+        <div class="payment-section">
+          <div class="payment-card">
+            <h4 class="payment-section-title"><span class="material-icons">location_on</span> Endereço de Entrega</h4>
+            <div class="payment-address">
+              <p class="payment-address-name">Usuário MELJAD</p>
+              <p>Rua Augusta, 1200, Apto 42</p>
+              <p>São Paulo - SP, 01001-000</p>
+              <a href="#" class="payment-change-link">Alterar</a>
+            </div>
+          </div>
+          <div class="payment-card">
+            <h4 class="payment-section-title"><span class="material-icons">credit_card</span> Método de Pagamento</h4>
+            <div class="payment-methods">
+              <label class="payment-method-option selected">
+                <input type="radio" name="payment" value="credit" checked> <span class="material-icons">credit_card</span> Cartão de Crédito •••• 4589
+              </label>
+              <label class="payment-method-option">
+                <input type="radio" name="payment" value="pix"> <span class="material-icons">qr_code</span> PIX
+              </label>
+              <label class="payment-method-option">
+                <input type="radio" name="payment" value="boleto"> <span class="material-icons">receipt</span> Boleto Bancário
+              </label>
+            </div>
+          </div>
+          <div class="payment-card">
+            <h4 class="payment-section-title"><span class="material-icons">receipt_long</span> Resumo</h4>
+            <div class="payment-summary">
+              <div class="payment-summary-row"><span>Subtotal</span><span id="payment-subtotal">R$ 2.744,95</span></div>
+              <div class="payment-summary-row"><span>Frete</span><span class="text-green">Grátis</span></div>
+              <div class="payment-summary-row"><span>Desconto</span><span class="text-green">-R$ 0,00</span></div>
+              <div class="payment-summary-row total"><span>Total</span><span id="payment-total">R$ 2.744,95</span></div>
+            </div>
+          </div>
+          <button class="btn-buy-now" id="btn-confirm-payment" style="margin:16px;">
+            <span class="material-icons" style="font-size:18px;">lock</span> Confirmar Pagamento
+          </button>
+        </div>
+      </section>
+
+      <!-- ═══════════════════ CONSUMER: ORDER TRACKING ═══════════════════ -->
+      <section id="screen-consumer-tracking" class="screen">
+        <div class="page-title-bar">
+          <button class="back-btn" onclick="navigateTo('consumer-history')"><span class="material-icons">arrow_back</span></button>
+          <h2 class="page-title">Acompanhar Pedido</h2>
+        </div>
+        <div class="tracking-card">
+          <div class="tracking-order-info">
+            <span class="tracking-order-id">#MJ-94012</span>
+            <span class="status-badge transit">Em Trânsito</span>
+          </div>
+          <div class="tracking-product-row">
+            <img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=200&auto=format&fit=crop&q=60" alt="Product">
+            <div>
+              <h4>Smartphone Flagship X1</h4>
+              <p>R$ 4.499,99</p>
+            </div>
+          </div>
+          <div class="tracking-timeline">
+            <div class="timeline-step completed">
+              <div class="timeline-dot"></div>
+              <div class="timeline-content">
+                <h5>Pedido Confirmado</h5>
+                <p>22 Jul 2026, 10:30</p>
+              </div>
+            </div>
+            <div class="timeline-step completed">
+              <div class="timeline-dot"></div>
+              <div class="timeline-content">
+                <h5>Preparando Envio</h5>
+                <p>22 Jul 2026, 14:00</p>
+              </div>
+            </div>
+            <div class="timeline-step active">
+              <div class="timeline-dot"></div>
+              <div class="timeline-content">
+                <h5>Em Trânsito</h5>
+                <p>23 Jul 2026, 08:15</p>
+              </div>
+            </div>
+            <div class="timeline-step">
+              <div class="timeline-dot"></div>
+              <div class="timeline-content">
+                <h5>Saiu para Entrega</h5>
+                <p>Previsão: Hoje</p>
+              </div>
+            </div>
+            <div class="timeline-step">
+              <div class="timeline-dot"></div>
+              <div class="timeline-content">
+                <h5>Entregue</h5>
+                <p>—</p>
+              </div>
+            </div>
+          </div>
+          <div class="tracking-map-placeholder">
+            <span class="material-icons" style="font-size:48px;color:#00FF66;">map</span>
+            <p>Rastreamento em tempo real</p>
+            <p class="tracking-code">Código: BR123456789</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════════════ CONSUMER: FAVORITES ═══════════════════ -->
+      <section id="screen-consumer-favorites" class="screen">
+        <div class="page-title-bar">
+          <h2 class="page-title">Meus Favoritos</h2>
+          <span class="page-subtitle" id="favorites-count">3 itens</span>
+        </div>
+        <div class="favorites-list" id="favorites-list"></div>
+      </section>
+
+      <!-- ═══════════════════ CONSUMER: HISTORY ═══════════════════ -->
+      <section id="screen-consumer-history" class="screen">
+        <div class="page-title-bar">
+          <h2 class="page-title">Histórico de Compras</h2>
+        </div>
+        <div class="orders-list" id="consumer-orders-list"></div>
+      </section>
+
+      <!-- ═══════════════════ CONSUMER: REVIEWS ═══════════════════ -->
+      <section id="screen-consumer-reviews" class="screen">
+        <div class="page-title-bar">
+          <button class="back-btn" onclick="navigateTo('consumer-details')"><span class="material-icons">arrow_back</span></button>
+          <h2 class="page-title">Avaliações</h2>
+        </div>
+        <div class="reviews-summary-card">
+          <div class="reviews-big-rating">
+            <span class="big-rating-num">4.8</span>
+            <div class="big-rating-stars">
+              <span class="material-icons">star</span><span class="material-icons">star</span><span class="material-icons">star</span><span class="material-icons">star</span><span class="material-icons">star_half</span>
+            </div>
+            <span class="big-rating-count">3.249 avaliações</span>
+          </div>
+          <div class="rating-bars">
+            <div class="rating-bar-row"><span>5★</span><div class="rating-bar"><div class="rating-bar-fill" style="width:72%;"></div></div><span>72%</span></div>
+            <div class="rating-bar-row"><span>4★</span><div class="rating-bar"><div class="rating-bar-fill" style="width:20%;"></div></div><span>20%</span></div>
+            <div class="rating-bar-row"><span>3★</span><div class="rating-bar"><div class="rating-bar-fill" style="width:5%;"></div></div><span>5%</span></div>
+            <div class="rating-bar-row"><span>2★</span><div class="rating-bar"><div class="rating-bar-fill" style="width:2%;"></div></div><span>2%</span></div>
+            <div class="rating-bar-row"><span>1★</span><div class="rating-bar"><div class="rating-bar-fill" style="width:1%;"></div></div><span>1%</span></div>
+          </div>
+        </div>
+        <div class="reviews-full-list" id="reviews-full-list"></div>
+      </section>
+
+      <!-- ═══════════════════ CONSUMER: PROFILE ═══════════════════ -->
+      <section id="screen-consumer-profile" class="screen">
+        <div class="profile-header-card">
+          <div class="profile-avatar"><span>US</span></div>
+          <h3 class="profile-name">Usuário MELJAD</h3>
+          <p class="profile-email">usuario@meljad.com</p>
+          <span class="profile-member-badge"><span class="material-icons" style="font-size:12px;">workspace_premium</span> Membro desde Jan 2025</span>
+        </div>
+        <div class="profile-menu">
+          <button class="profile-menu-item" onclick="navigateTo('consumer-history')"><span class="material-icons">shopping_bag</span><span>Meus Pedidos</span><span class="material-icons chevron">chevron_right</span></button>
+          <button class="profile-menu-item" onclick="navigateTo('consumer-favorites')"><span class="material-icons">favorite</span><span>Favoritos</span><span class="material-icons chevron">chevron_right</span></button>
+          <button class="profile-menu-item" onclick="navigateTo('consumer-notifications')"><span class="material-icons">notifications</span><span>Notificações</span><span class="material-icons chevron">chevron_right</span></button>
+          <button class="profile-menu-item" onclick="navigateTo('consumer-chat')"><span class="material-icons">chat</span><span>Mensagens</span><span class="material-icons chevron">chevron_right</span></button>
+          <div class="profile-divider"></div>
+          <button class="profile-menu-item"><span class="material-icons">settings</span><span>Configurações</span><span class="material-icons chevron">chevron_right</span></button>
+          <button class="profile-menu-item"><span class="material-icons">help_outline</span><span>Central de Ajuda</span><span class="material-icons chevron">chevron_right</span></button>
+          <button class="profile-menu-item" onclick="navigateTo('login')" style="color:#EF4444;"><span class="material-icons">logout</span><span>Sair</span><span class="material-icons chevron">chevron_right</span></button>
+        </div>
+      </section>
+
+      <!-- ═══════════════════ CONSUMER: NOTIFICATIONS ═══════════════════ -->
+      <section id="screen-consumer-notifications" class="screen">
+        <div class="page-title-bar">
+          <h2 class="page-title">Notificações</h2>
+        </div>
+        <div class="notifications-list" id="notifications-list"></div>
+      </section>
+
+      <!-- ═══════════════════ CONSUMER: CHAT ═══════════════════ -->
+      <section id="screen-consumer-chat" class="screen">
+        <div class="chat-header-bar">
+          <button class="back-btn" onclick="navigateTo('consumer-profile')"><span class="material-icons">arrow_back</span></button>
+          <div class="chat-header-info">
+            <div class="chat-avatar">TS</div>
+            <div>
+              <h4>TechStore</h4>
+              <span class="chat-online-status">Online</span>
+            </div>
+          </div>
+        </div>
+        <div class="chat-messages" id="consumer-chat-messages"></div>
+        <div class="chat-input-bar">
+          <button class="icon-btn"><span class="material-icons">attach_file</span></button>
+          <input type="text" id="consumer-chat-input" placeholder="Digite uma mensagem...">
+          <button class="chat-send-btn" id="consumer-chat-send"><span class="material-icons">send</span></button>
+        </div>
+      </section>
+
+      <!-- ═══════════════════ MERCHANT: DASHBOARD ═══════════════════ -->
+      <section id="screen-merchant-dashboard" class="screen">
         <div class="dashboard-title-container">
           <h2 class="dashboard-title">Painel da Loja</h2>
-          <p class="dashboard-subtitle">Bom dia, Vendedor Meljad. Aqui está o que está acontecendo hoje.</p>
+          <p class="dashboard-subtitle">Bom dia, Vendedor MELJAD!</p>
         </div>
-
-        <!-- Quick actions -->
         <div class="dashboard-actions">
           <button class="btn-action-yellow" id="btn-add-product-modal-trigger">
-            <span class="material-icons" style="font-size: 16px;">add</span> Adicionar Produto
+            <span class="material-icons" style="font-size:16px;">add</span> Novo Produto
           </button>
-          <button class="btn-action-white" onclick="showDevPage('Relatórios de Vendas')">
-            <span class="material-icons" style="font-size: 16px;">bar_chart</span> Ver Relatórios
+          <button class="btn-action-white" onclick="navigateTo('merchant-reports')">
+            <span class="material-icons" style="font-size:16px;">bar_chart</span> Relatórios
           </button>
         </div>
-
-        <!-- KPI Stats list -->
-        <div class="kpi-container">
-          <!-- KPI 1 -->
-          <div class="kpi-card">
-            <div class="kpi-card-left">
-              <div class="kpi-icon-box" style="background: #E0F2FE; color: #0284C7;">
-                <span class="material-icons">payments</span>
-              </div>
-              <div class="kpi-info">
-                <span class="kpi-label">Vendas Totais</span>
-                <span class="kpi-value" id="dashboard-sales-value">R$ 14.290,40</span>
-              </div>
-            </div>
-            <span class="kpi-badge-green" id="dashboard-sales-growth">+12.5%</span>
-          </div>
-
-          <!-- KPI 2 -->
-          <div class="kpi-card">
-            <div class="kpi-card-left">
-              <div class="kpi-icon-box" style="background: #FEF3C7; color: #D97706;">
-                <span class="material-icons">pending_actions</span>
-              </div>
-              <div class="kpi-info">
-                <span class="kpi-label">Pedidos Pendentes</span>
-                <span class="kpi-value" id="dashboard-pending-value">24</span>
-              </div>
-            </div>
-            <span class="kpi-period">Hoje</span>
-          </div>
-
-          <!-- KPI 3 -->
-          <div class="kpi-card">
-            <div class="kpi-card-left">
-              <div class="kpi-icon-box" style="background: #E0F2FE; color: #1E40AF;">
-                <span class="material-icons">inventory_2</span>
-              </div>
-              <div class="kpi-info">
-                <span class="kpi-label">Produtos Ativos</span>
-                <span class="kpi-value" id="dashboard-active-value">1.052</span>
-              </div>
-            </div>
-            <span class="kpi-period">Ativos</span>
-          </div>
-        </div>
-
-        <!-- Recent Orders table -->
+        <div class="kpi-container" id="merchant-kpi-container"></div>
         <div class="orders-section">
           <div class="orders-header">
             <h3 class="orders-title">Pedidos Recentes</h3>
-            <a href="#" class="view-all-link" onclick="showDevPage('Gerenciamento de Pedidos')">Ver Todos os Pedidos</a>
+            <a href="#" class="view-all-link" onclick="navigateTo('merchant-orders')">Ver Todos</a>
           </div>
-          <table class="orders-table">
-            <thead>
-              <tr>
-                <th style="width: 30%;">ID DO PEDIDO</th>
-                <th style="width: 45%;">PRODUTO</th>
-                <th style="width: 25%;">CLIENTE</th>
-              </tr>
-            </thead>
-            <tbody id="dashboard-orders-rows">
-              <!-- Dynamically populated -->
-            </tbody>
-          </table>
+          <div id="merchant-recent-orders"></div>
         </div>
-
-        <!-- Trends / Campaign -->
         <div class="trends-section">
-          <h3 class="trends-title">Tendências na Loja</h3>
-
+          <h3 class="trends-title">Desempenho</h3>
           <div class="campaign-card">
-            <div class="campaign-name">Desempenho da Campanha</div>
-            <div class="campaign-headline">Mega Promoção de Verão está ativa!</div>
+            <div class="campaign-name">Campanha Ativa</div>
+            <div class="campaign-headline">Mega Promoção de Verão!</div>
             <div class="campaign-visitors-row">
-              <span class="material-icons" style="font-size: 14px;">people</span>
+              <span class="material-icons" style="font-size:14px;">people</span>
               <span>4.2k visitantes ativos</span>
             </div>
-            <button class="btn-manage-campaign" onclick="showDevPage('Gerenciamento de Campanhas')">Gerenciar
-              Campanha</button>
+            <button class="btn-manage-campaign" onclick="navigateTo('merchant-promos')">Gerenciar</button>
           </div>
-
           <div class="insights-card">
             <div class="insights-subtitle">INSIGHTS DA LOJA</div>
-            <div id="dashboard-insights-list">
-              <!-- Dynamically populated -->
-            </div>
+            <div id="merchant-insights-list"></div>
           </div>
         </div>
-
-        <!-- Simple Dashboard Footer -->
-        <footer class="footer-secondary" style="background: #000000; padding: 20px 16px;">
-          <img src="images/logo.svg" alt="MELJAD Logo"
-            style="height: 32px; width: auto; display: block; margin-bottom: 8px;">
-          <p style="opacity: 0.7; font-size: 10px; margin-bottom: 16px;">Mercado Global para Produtos de Qualidade.
-            Negocie, Compre e Cresça conosco.</p>
-          <div class="footer-sec-links" style="grid-template-columns: 1fr 1fr; margin-bottom: 12px;">
-            <div>
-              <ul style="list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 10px;">
-                <li><a href="#" style="color: white; text-decoration: none; opacity: 0.7;"
-                    onclick="showDevPage('Central de Ajuda')">Central de Ajuda</a></li>
-                <li><a href="#" style="color: white; text-decoration: none; opacity: 0.7;"
-                    onclick="showDevPage('Política de Privacidade')">Política de Privacidade</a></li>
-                <li><a href="#"
-                    style="color: white; text-decoration: none; opacity: 0.7; font-weight: bold; color: var(--primary-yellow);"
-                    onclick="navigateTo('dashboard')">Venda no Meljad</a></li>
-              </ul>
-            </div>
-            <div>
-              <ul style="list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 10px;">
-                <li><a href="#" style="color: white; text-decoration: none; opacity: 0.7;"
-                    onclick="showDevPage('Termos de Serviço')">Termos de Serviço</a></li>
-                <li><a href="#" style="color: white; text-decoration: none; opacity: 0.7;"
-                    onclick="showDevPage('Meus Pedidos')">Meus Pedidos</a></li>
-              </ul>
-            </div>
-          </div>
-          <div
-            style="text-align: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 12px; font-size: 8px; opacity: 0.6;">
-            © 2024 MELJAD Marketplace. Todos os direitos reservados.
-          </div>
-        </footer>
       </section>
 
-      <!-- ================= SCREEN 7: OFERTAS ================= -->
-      <section id="screen-offers" class="screen">
-        <!-- Flash Sale Hero Banner -->
-        <div class="offers-hero-banner">
-          <div class="offers-hero-content">
-            <span class="offers-hero-badge">🔥 PROMOÇÃO RELÂMPAGO</span>
-            <h2 class="offers-hero-title">Ofertas do Dia</h2>
-            <p class="offers-hero-desc">Descontos imperdíveis por tempo limitado. Não perca!</p>
-            <div class="offers-hero-timer">
-              <span class="material-icons" style="font-size: 16px;">schedule</span>
-              <span id="offers-countdown-timer">Termina em 05:22:17</span>
+      <!-- ═══════════════════ MERCHANT: STORE PROFILE ═══════════════════ -->
+      <section id="screen-merchant-store" class="screen">
+        <div class="page-title-bar">
+          <h2 class="page-title">Cadastro da Loja</h2>
+        </div>
+        <div class="form-section">
+          <div class="form-card">
+            <div class="store-logo-upload">
+              <div class="store-logo-placeholder"><span class="material-icons" style="font-size:40px;">storefront</span></div>
+              <button class="btn-upload-logo">Alterar Logo</button>
             </div>
-          </div>
-          <div class="offers-hero-glow"></div>
-        </div>
-
-        <!-- Offers List -->
-        <div class="offers-full-section">
-          <div class="offers-full-header">
-            <h3 class="offers-full-title">
-              <span class="material-icons" style="font-size: 18px; color: #EF4444;">local_fire_department</span>
-              Ofertas Quentes
-            </h3>
-            <span class="offers-count-badge" id="offers-total-count">3 ofertas</span>
-          </div>
-          <div class="offers-full-list" id="offers-full-list">
-            <!-- Dynamically populated -->
+            <div class="form-group"><label>Nome da Loja</label><input type="text" value="TechStore Brasil"></div>
+            <div class="form-group"><label>CNPJ</label><input type="text" value="12.345.678/0001-99"></div>
+            <div class="form-group"><label>Descrição</label><textarea rows="3">Sua loja de tecnologia com os melhores preços e entrega rápida para todo o Brasil.</textarea></div>
+            <div class="form-group"><label>Endereço</label><input type="text" value="Rua Augusta, 1200 - São Paulo, SP"></div>
+            <div class="form-group"><label>Telefone</label><input type="tel" value="(11) 99999-0000"></div>
+            <div class="form-group"><label>E-mail</label><input type="email" value="contato@techstore.com"></div>
+            <div class="form-row">
+              <div class="form-group half"><label>Horário Abertura</label><input type="time" value="08:00"></div>
+              <div class="form-group half"><label>Horário Fechamento</label><input type="time" value="22:00"></div>
+            </div>
+            <button class="btn-buy-now" style="margin-top:16px;">Salvar Alterações</button>
           </div>
         </div>
-
-        <!-- Cupom Banner -->
-        <div class="offers-coupon-banner">
-          <div class="coupon-left">
-            <span class="material-icons" style="font-size: 28px; color: #00FF66;">confirmation_number</span>
-          </div>
-          <div class="coupon-center">
-            <span class="coupon-title">Cupom MELJAD10</span>
-            <span class="coupon-desc">10% OFF extra em compras acima de R$500</span>
-          </div>
-          <button class="coupon-copy-btn" id="coupon-copy-btn">Copiar</button>
-        </div>
-
-        <!-- Sponsored Offers -->
-        <div class="offers-full-section">
-          <div class="offers-full-header">
-            <h3 class="offers-full-title">
-              <span class="material-icons" style="font-size: 18px; color: #00FF66;">stars</span>
-              Recomendados
-            </h3>
-            <span class="product-badge-green" style="position: static; font-size: 8px;">PATROCINADOS</span>
-          </div>
-          <div class="offers-full-list" id="offers-sponsored-full-list">
-            <!-- Dynamically populated -->
-          </div>
-        </div>
-
-        <!-- Bottom CTA -->
-        <div class="offers-bottom-cta">
-          <span class="material-icons" style="font-size: 32px; color: #00FF66; margin-bottom: 8px;">notifications_active</span>
-          <h4>Não perca nenhuma oferta!</h4>
-          <p>Ative as notificações para receber alertas de novas promoções em primeira mão.</p>
-          <button class="offers-notify-btn" id="offers-notify-btn">
-            <span class="material-icons" style="font-size: 16px;">notifications</span>
-            Ativar Notificações
-          </button>
-        </div>
-
-        <!-- Footer -->
-        <footer class="footer-secondary" style="background: #000000; padding: 20px 16px;">
-          <img src="images/logo.svg" alt="MELJAD Logo" style="height: 32px; width: auto; display: block; margin-bottom: 8px;">
-          <p style="opacity: 0.7; font-size: 10px; margin-bottom: 16px;">As melhores ofertas e descontos do marketplace MELJAD.</p>
-          <div style="text-align: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 12px; font-size: 8px; opacity: 0.6;">
-            © 2024 MELJAD Marketplace. Todos os direitos reservados.
-          </div>
-        </footer>
       </section>
 
-      <!-- ================= SCREEN 6: EM DESENVOLVIMENTO ================= -->
-      <section id="screen-dev" class="screen">
-        <div class="dev-screen-container">
-          <div class="dev-icon-wrapper">
-            <div class="dev-icon-ring">
-              <span class="material-icons dev-icon-main">construction</span>
-            </div>
-            <div class="dev-pulse-ring"></div>
-          </div>
-          <h2 class="dev-title">Em Desenvolvimento</h2>
-          <p class="dev-subtitle" id="dev-feature-name">Esta funcionalidade está sendo desenvolvida</p>
-          <p class="dev-description">Nossa equipe está trabalhando para trazer esta funcionalidade incrível para você.
-            Fique ligado para atualizações!</p>
-          <div class="dev-progress-bar">
-            <div class="dev-progress-fill"></div>
-          </div>
-          <span class="dev-progress-label">Progresso estimado: 67%</span>
-          <button class="dev-back-btn" onclick="navigateTo('home')">
-            <span class="material-icons" style="font-size: 18px;">arrow_back</span>
-            Voltar ao Início
+      <!-- ═══════════════════ MERCHANT: PRODUCTS ═══════════════════ -->
+      <section id="screen-merchant-products" class="screen">
+        <div class="page-title-bar">
+          <h2 class="page-title">Meus Produtos</h2>
+          <button class="btn-action-yellow btn-sm" id="btn-add-product-trigger2">
+            <span class="material-icons" style="font-size:14px;">add</span> Novo
           </button>
-          <div class="dev-chips">
-            <span class="dev-chip"><span class="material-icons" style="font-size: 14px;">schedule</span> Em breve</span>
-            <span class="dev-chip"><span class="material-icons" style="font-size: 14px;">notifications_active</span> Me
-              avise</span>
+        </div>
+        <div class="merchant-products-list" id="merchant-products-list"></div>
+      </section>
+
+      <!-- ═══════════════════ MERCHANT: STOCK ═══════════════════ -->
+      <section id="screen-merchant-stock" class="screen">
+        <div class="page-title-bar">
+          <h2 class="page-title">Estoque</h2>
+        </div>
+        <div class="stock-summary-row">
+          <div class="stock-stat-card">
+            <span class="material-icons" style="color:#00FF66;">inventory_2</span>
+            <div class="stock-stat-num">251</div>
+            <div class="stock-stat-label">Total</div>
+          </div>
+          <div class="stock-stat-card">
+            <span class="material-icons" style="color:#FFB800;">warning</span>
+            <div class="stock-stat-num">3</div>
+            <div class="stock-stat-label">Baixo</div>
+          </div>
+          <div class="stock-stat-card">
+            <span class="material-icons" style="color:#EF4444;">error</span>
+            <div class="stock-stat-num">1</div>
+            <div class="stock-stat-label">Zerado</div>
           </div>
         </div>
+        <div class="stock-list" id="stock-list"></div>
+      </section>
+
+      <!-- ═══════════════════ MERCHANT: ORDERS ═══════════════════ -->
+      <section id="screen-merchant-orders" class="screen">
+        <div class="page-title-bar">
+          <h2 class="page-title">Pedidos</h2>
+        </div>
+        <div class="filter-row">
+          <div class="filter-pill active">Todos</div>
+          <div class="filter-pill">Pendentes</div>
+          <div class="filter-pill">Enviados</div>
+          <div class="filter-pill">Entregues</div>
+        </div>
+        <div class="merchant-orders-list" id="merchant-orders-full-list"></div>
+      </section>
+
+      <!-- ═══════════════════ MERCHANT: FINANCE ═══════════════════ -->
+      <section id="screen-merchant-finance" class="screen">
+        <div class="page-title-bar">
+          <h2 class="page-title">Financeiro</h2>
+        </div>
+        <div class="finance-summary">
+          <div class="finance-card balance">
+            <span class="material-icons">account_balance_wallet</span>
+            <div class="finance-card-value" id="merchant-balance">R$ 28.450,80</div>
+            <div class="finance-card-label">Saldo Disponível</div>
+          </div>
+          <div class="finance-row">
+            <div class="finance-card small">
+              <div class="finance-card-value small">R$ 3.200,00</div>
+              <div class="finance-card-label">Pendente</div>
+            </div>
+            <div class="finance-card small">
+              <div class="finance-card-value small">R$ 45.000,00</div>
+              <div class="finance-card-label">Sacado</div>
+            </div>
+          </div>
+        </div>
+        <div class="finance-chart-card">
+          <h4 class="finance-chart-title">Receita Mensal</h4>
+          <div class="simple-bar-chart" id="merchant-revenue-chart"></div>
+        </div>
+        <div class="transactions-section">
+          <h4 class="transactions-title">Transações Recentes</h4>
+          <div class="transactions-list" id="merchant-transactions-list"></div>
+        </div>
+      </section>
+
+      <!-- ═══════════════════ MERCHANT: REPORTS ═══════════════════ -->
+      <section id="screen-merchant-reports" class="screen">
+        <div class="page-title-bar">
+          <h2 class="page-title">Relatórios</h2>
+        </div>
+        <div class="reports-grid">
+          <div class="report-card" onclick="navigateTo('merchant-finance')">
+            <span class="material-icons" style="color:#00FF66;">payments</span>
+            <h4>Vendas</h4>
+            <p>Relatório completo de vendas e faturamento</p>
+          </div>
+          <div class="report-card">
+            <span class="material-icons" style="color:#00BFFF;">people</span>
+            <h4>Clientes</h4>
+            <p>Análise de comportamento dos clientes</p>
+          </div>
+          <div class="report-card">
+            <span class="material-icons" style="color:#FFB800;">inventory</span>
+            <h4>Estoque</h4>
+            <p>Movimentação e previsão de estoque</p>
+          </div>
+          <div class="report-card">
+            <span class="material-icons" style="color:#FF6B9D;">trending_up</span>
+            <h4>Desempenho</h4>
+            <p>Métricas de conversão e engajamento</p>
+          </div>
+        </div>
+        <div class="insights-card" style="margin:16px;">
+          <div class="insights-subtitle">VENDAS POR CATEGORIA</div>
+          <div id="merchant-report-insights"></div>
+        </div>
+      </section>
+
+      <!-- ═══════════════════ MERCHANT: PROMOS ═══════════════════ -->
+      <section id="screen-merchant-promos" class="screen">
+        <div class="page-title-bar">
+          <h2 class="page-title">Promoções</h2>
+          <button class="btn-action-yellow btn-sm"><span class="material-icons" style="font-size:14px;">add</span> Nova</button>
+        </div>
+        <div class="promos-list" id="merchant-promos-list"></div>
+      </section>
+
+      <!-- ═══════════════════ MERCHANT: CHAT WITH CUSTOMERS ═══════════════════ -->
+      <section id="screen-merchant-chat" class="screen">
+        <div class="page-title-bar">
+          <h2 class="page-title">Chat com Clientes</h2>
+        </div>
+        <div class="chat-contacts-list" id="merchant-customer-chats"></div>
+      </section>
+
+      <!-- ═══════════════════ MERCHANT: CHAT WITH MELJAD ═══════════════════ -->
+      <section id="screen-merchant-chat-meljad" class="screen">
+        <div class="chat-header-bar">
+          <button class="back-btn" onclick="navigateTo('merchant-chat')"><span class="material-icons">arrow_back</span></button>
+          <div class="chat-header-info">
+            <div class="chat-avatar meljad-avatar">M</div>
+            <div>
+              <h4>Equipe MELJAD</h4>
+              <span class="chat-online-status">Online</span>
+            </div>
+          </div>
+        </div>
+        <div class="chat-messages" id="merchant-meljad-chat-messages">
+          <div class="chat-msg received"><div class="chat-msg-avatar">M</div><div class="chat-msg-bubble"><p>Olá! Bem-vindo ao suporte MELJAD. Como podemos ajudar sua loja?</p><span class="chat-msg-time">10:00</span></div></div>
+        </div>
+        <div class="chat-input-bar">
+          <button class="icon-btn"><span class="material-icons">attach_file</span></button>
+          <input type="text" placeholder="Mensagem para equipe MELJAD...">
+          <button class="chat-send-btn"><span class="material-icons">send</span></button>
+        </div>
+      </section>
+
+      <!-- ═══════════════════ MERCHANT: PROFILE ═══════════════════ -->
+      <section id="screen-merchant-profile" class="screen">
+        <div class="profile-header-card">
+          <div class="profile-avatar merchant-avatar"><span class="material-icons" style="font-size:32px;">storefront</span></div>
+          <h3 class="profile-name">TechStore Brasil</h3>
+          <p class="profile-email">contato@techstore.com</p>
+          <span class="profile-member-badge"><span class="material-icons" style="font-size:12px;">verified</span> Vendedor Platinum</span>
+        </div>
+        <div class="profile-menu">
+          <button class="profile-menu-item" onclick="navigateTo('merchant-store')"><span class="material-icons">edit</span><span>Editar Loja</span><span class="material-icons chevron">chevron_right</span></button>
+          <button class="profile-menu-item" onclick="navigateTo('merchant-products')"><span class="material-icons">inventory_2</span><span>Meus Produtos</span><span class="material-icons chevron">chevron_right</span></button>
+          <button class="profile-menu-item" onclick="navigateTo('merchant-finance')"><span class="material-icons">payments</span><span>Financeiro</span><span class="material-icons chevron">chevron_right</span></button>
+          <button class="profile-menu-item" onclick="navigateTo('merchant-chat-meljad')"><span class="material-icons">support_agent</span><span>Falar com MELJAD</span><span class="material-icons chevron">chevron_right</span></button>
+          <div class="profile-divider"></div>
+          <button class="profile-menu-item"><span class="material-icons">settings</span><span>Configurações</span><span class="material-icons chevron">chevron_right</span></button>
+          <button class="profile-menu-item" onclick="navigateTo('login')" style="color:#EF4444;"><span class="material-icons">logout</span><span>Sair</span><span class="material-icons chevron">chevron_right</span></button>
+        </div>
+      </section>
+
+      <!-- ═══════════════════ DRIVER: DASHBOARD ═══════════════════ -->
+      <section id="screen-driver-dashboard" class="screen">
+        <div class="dashboard-title-container">
+          <h2 class="dashboard-title">Painel do Entregador</h2>
+          <p class="dashboard-subtitle">Olá, Carlos! Pronto para mais entregas?</p>
+        </div>
+        <div class="driver-status-toggle">
+          <span>Status:</span>
+          <button class="driver-online-btn active" id="driver-online-toggle">
+            <span class="material-icons" style="font-size:14px;">circle</span> Online
+          </button>
+        </div>
+        <div class="kpi-container" id="driver-kpi-container"></div>
+        <div class="driver-quick-actions">
+          <button class="driver-action-card" onclick="navigateTo('driver-deliveries')">
+            <span class="material-icons">list_alt</span>
+            <span>Entregas</span>
+            <span class="driver-action-badge">3</span>
+          </button>
+          <button class="driver-action-card" onclick="navigateTo('driver-routes')">
+            <span class="material-icons">map</span>
+            <span>Mapa</span>
+          </button>
+          <button class="driver-action-card" onclick="navigateTo('driver-schedule')">
+            <span class="material-icons">calendar_today</span>
+            <span>Agenda</span>
+          </button>
+          <button class="driver-action-card" onclick="navigateTo('driver-earnings')">
+            <span class="material-icons">payments</span>
+            <span>Ganhos</span>
+          </button>
+        </div>
+        <div class="driver-current-delivery" id="driver-current-delivery">
+          <h4 class="section-title" style="padding:0 16px;">Entrega Atual</h4>
+        </div>
+      </section>
+
+      <!-- ═══════════════════ DRIVER: DELIVERIES LIST ═══════════════════ -->
+      <section id="screen-driver-deliveries" class="screen">
+        <div class="page-title-bar">
+          <h2 class="page-title">Entregas Disponíveis</h2>
+        </div>
+        <div class="deliveries-list" id="driver-deliveries-list"></div>
+      </section>
+
+      <!-- ═══════════════════ DRIVER: SCHEDULE ═══════════════════ -->
+      <section id="screen-driver-schedule" class="screen">
+        <div class="page-title-bar">
+          <h2 class="page-title">Agendamento</h2>
+          <p class="page-subtitle">Defina seus horários de trabalho</p>
+        </div>
+        <div class="schedule-grid" id="driver-schedule-grid"></div>
+      </section>
+
+      <!-- ═══════════════════ DRIVER: ACCEPT/REJECT ═══════════════════ -->
+      <section id="screen-driver-accept" class="screen">
+        <div class="page-title-bar">
+          <button class="back-btn" onclick="navigateTo('driver-deliveries')"><span class="material-icons">arrow_back</span></button>
+          <h2 class="page-title">Nova Entrega</h2>
+        </div>
+        <div class="accept-delivery-card">
+          <div class="accept-delivery-map">
+            <span class="material-icons" style="font-size:64px;color:#00FF66;">place</span>
+            <p>Rua Augusta, 1200 → Av. Paulista, 900</p>
+          </div>
+          <div class="accept-delivery-details">
+            <div class="accept-detail-row"><span class="material-icons">person</span><span>João Pereira</span></div>
+            <div class="accept-detail-row"><span class="material-icons">straighten</span><span>5.8 km</span></div>
+            <div class="accept-detail-row"><span class="material-icons">schedule</span><span>~25 min</span></div>
+            <div class="accept-detail-row"><span class="material-icons">payments</span><span class="accept-payment">R$ 35,00</span></div>
+            <div class="accept-detail-row"><span class="material-icons">shopping_bag</span><span>1 item</span></div>
+          </div>
+          <div class="accept-delivery-actions">
+            <button class="btn-reject" onclick="navigateTo('driver-deliveries')">
+              <span class="material-icons">close</span> Recusar
+            </button>
+            <button class="btn-accept" onclick="navigateTo('driver-routes')">
+              <span class="material-icons">check</span> Aceitar
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════════════ DRIVER: ROUTES/MAP ═══════════════════ -->
+      <section id="screen-driver-routes" class="screen">
+        <div class="driver-map-container">
+          <div class="driver-map-placeholder">
+            <div class="map-grid-lines"></div>
+            <div class="map-route-line"></div>
+            <div class="map-pin origin"><span class="material-icons">store</span></div>
+            <div class="map-pin destination"><span class="material-icons">home</span></div>
+          </div>
+          <div class="driver-map-info-card">
+            <div class="map-info-row">
+              <div><h4>Entrega #DEL-004</h4><p>Carlos Silva</p></div>
+              <span class="status-badge transit">Em Andamento</span>
+            </div>
+            <div class="map-info-address">
+              <span class="material-icons" style="color:#00FF66;">place</span>
+              Rua da Consolação, 2000 - SP
+            </div>
+            <div class="map-info-stats">
+              <div><span class="material-icons">straighten</span> 4.5 km</div>
+              <div><span class="material-icons">schedule</span> 20 min</div>
+              <div><span class="material-icons">payments</span> R$ 28,00</div>
+            </div>
+            <button class="btn-buy-now" style="margin-top:12px;">Confirmar Entrega</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════════════ DRIVER: HISTORY ═══════════════════ -->
+      <section id="screen-driver-history" class="screen">
+        <div class="page-title-bar">
+          <h2 class="page-title">Histórico de Entregas</h2>
+        </div>
+        <div class="driver-history-list" id="driver-history-list"></div>
+      </section>
+
+      <!-- ═══════════════════ DRIVER: EARNINGS ═══════════════════ -->
+      <section id="screen-driver-earnings" class="screen">
+        <div class="page-title-bar">
+          <h2 class="page-title">Meus Ganhos</h2>
+        </div>
+        <div class="earnings-summary">
+          <div class="earnings-main-card">
+            <div class="earnings-period">Hoje</div>
+            <div class="earnings-value" id="driver-today-earnings">R$ 186,50</div>
+            <div class="earnings-deliveries">8 entregas</div>
+          </div>
+          <div class="earnings-row">
+            <div class="earnings-small-card"><div class="earnings-small-label">Semana</div><div class="earnings-small-value">R$ 945,20</div></div>
+            <div class="earnings-small-card"><div class="earnings-small-label">Mês</div><div class="earnings-small-value">R$ 3.820,40</div></div>
+          </div>
+        </div>
+        <div class="finance-chart-card">
+          <h4 class="finance-chart-title">Ganhos da Semana</h4>
+          <div class="simple-bar-chart" id="driver-earnings-chart"></div>
+        </div>
+        <div class="bonuses-section">
+          <h4 class="section-title">Bônus Ativos</h4>
+          <div class="bonuses-list" id="driver-bonuses-list"></div>
+        </div>
+      </section>
+
+      <!-- ═══════════════════ DRIVER: CHAT ═══════════════════ -->
+      <section id="screen-driver-chat" class="screen">
+        <div class="chat-header-bar">
+          <button class="back-btn" onclick="navigateTo('driver-profile')"><span class="material-icons">arrow_back</span></button>
+          <div class="chat-header-info">
+            <div class="chat-avatar meljad-avatar">S</div>
+            <div><h4>Suporte MELJAD</h4><span class="chat-online-status">Online</span></div>
+          </div>
+        </div>
+        <div class="chat-messages">
+          <div class="chat-msg received"><div class="chat-msg-avatar">S</div><div class="chat-msg-bubble"><p>Olá Carlos! Precisando de ajuda com alguma entrega?</p><span class="chat-msg-time">10:00</span></div></div>
+        </div>
+        <div class="chat-input-bar">
+          <button class="icon-btn"><span class="material-icons">attach_file</span></button>
+          <input type="text" placeholder="Mensagem para suporte...">
+          <button class="chat-send-btn"><span class="material-icons">send</span></button>
+        </div>
+      </section>
+
+      <!-- ═══════════════════ DRIVER: PROFILE ═══════════════════ -->
+      <section id="screen-driver-profile" class="screen">
+        <div class="profile-header-card">
+          <div class="profile-avatar driver-avatar"><span>CE</span></div>
+          <h3 class="profile-name">Carlos Eduardo</h3>
+          <p class="profile-email">carlos@entregador.com</p>
+          <div class="driver-rating-badge"><span class="material-icons" style="font-size:14px;">star</span> 4.9 • 342 entregas</div>
+        </div>
+        <div class="profile-menu">
+          <button class="profile-menu-item" onclick="navigateTo('driver-history')"><span class="material-icons">history</span><span>Histórico</span><span class="material-icons chevron">chevron_right</span></button>
+          <button class="profile-menu-item" onclick="navigateTo('driver-earnings')"><span class="material-icons">payments</span><span>Ganhos</span><span class="material-icons chevron">chevron_right</span></button>
+          <button class="profile-menu-item" onclick="navigateTo('driver-schedule')"><span class="material-icons">calendar_today</span><span>Horários</span><span class="material-icons chevron">chevron_right</span></button>
+          <button class="profile-menu-item" onclick="navigateTo('driver-chat')"><span class="material-icons">support_agent</span><span>Chat com Suporte</span><span class="material-icons chevron">chevron_right</span></button>
+          <div class="profile-divider"></div>
+          <button class="profile-menu-item"><span class="material-icons">directions_bike</span><span>Veículo: Moto</span><span class="material-icons chevron">chevron_right</span></button>
+          <button class="profile-menu-item"><span class="material-icons">settings</span><span>Configurações</span><span class="material-icons chevron">chevron_right</span></button>
+          <button class="profile-menu-item" onclick="navigateTo('login')" style="color:#EF4444;"><span class="material-icons">logout</span><span>Sair</span><span class="material-icons chevron">chevron_right</span></button>
+        </div>
+      </section>
+
+      <!-- ═══════════════════ SUPPORT: DASHBOARD ═══════════════════ -->
+      <section id="screen-support-dashboard" class="screen">
+        <div class="dashboard-title-container">
+          <h2 class="dashboard-title">Central de Suporte</h2>
+          <p class="dashboard-subtitle">Olá, Estefany! Aqui está o status de hoje.</p>
+        </div>
+        <div class="kpi-container" id="support-kpi-container"></div>
+        <div class="support-ticket-types">
+          <h4 class="section-title">Chamados por Tipo</h4>
+          <div class="ticket-type-bars" id="support-ticket-type-bars"></div>
+        </div>
+        <div class="orders-section">
+          <div class="orders-header">
+            <h3 class="orders-title">Chamados Urgentes</h3>
+            <a href="#" class="view-all-link" onclick="navigateTo('support-tickets')">Ver Todos</a>
+          </div>
+          <div id="support-urgent-tickets"></div>
+        </div>
+      </section>
+
+      <!-- ═══════════════════ SUPPORT: TICKETS ═══════════════════ -->
+      <section id="screen-support-tickets" class="screen">
+        <div class="page-title-bar">
+          <h2 class="page-title">Chamados Abertos</h2>
+        </div>
+        <div class="filter-row">
+          <div class="filter-pill active">Todos</div>
+          <div class="filter-pill">Clientes</div>
+          <div class="filter-pill">Comerciantes</div>
+          <div class="filter-pill">Entregadores</div>
+        </div>
+        <div class="tickets-list" id="support-tickets-list"></div>
+      </section>
+
+      <!-- ═══════════════════ SUPPORT: CUSTOMER SERVICE ═══════════════════ -->
+      <section id="screen-support-customer" class="screen">
+        <div class="page-title-bar">
+          <h2 class="page-title">Atend. ao Cliente</h2>
+        </div>
+        <div class="support-service-stats">
+          <div class="service-stat"><div class="service-stat-num">28</div><div class="service-stat-label">Abertos</div></div>
+          <div class="service-stat"><div class="service-stat-num">15</div><div class="service-stat-label">Resolvidos Hoje</div></div>
+          <div class="service-stat"><div class="service-stat-num">3 min</div><div class="service-stat-label">Tempo Médio</div></div>
+        </div>
+        <div class="tickets-list" id="support-customer-tickets"></div>
+      </section>
+
+      <!-- ═══════════════════ SUPPORT: MERCHANT SERVICE ═══════════════════ -->
+      <section id="screen-support-merchant" class="screen">
+        <div class="page-title-bar">
+          <h2 class="page-title">Atend. Comerciantes</h2>
+        </div>
+        <div class="support-service-stats">
+          <div class="service-stat"><div class="service-stat-num">12</div><div class="service-stat-label">Abertos</div></div>
+          <div class="service-stat"><div class="service-stat-num">6</div><div class="service-stat-label">Resolvidos Hoje</div></div>
+          <div class="service-stat"><div class="service-stat-num">5 min</div><div class="service-stat-label">Tempo Médio</div></div>
+        </div>
+        <div class="tickets-list" id="support-merchant-tickets"></div>
+      </section>
+
+      <!-- ═══════════════════ SUPPORT: DRIVER SERVICE ═══════════════════ -->
+      <section id="screen-support-driver" class="screen">
+        <div class="page-title-bar">
+          <h2 class="page-title">Atend. Entregadores</h2>
+        </div>
+        <div class="support-service-stats">
+          <div class="service-stat"><div class="service-stat-num">7</div><div class="service-stat-label">Abertos</div></div>
+          <div class="service-stat"><div class="service-stat-num">2</div><div class="service-stat-label">Resolvidos Hoje</div></div>
+          <div class="service-stat"><div class="service-stat-num">6 min</div><div class="service-stat-label">Tempo Médio</div></div>
+        </div>
+        <div class="tickets-list" id="support-driver-tickets"></div>
+      </section>
+
+      <!-- ═══════════════════ SUPPORT: HISTORY ═══════════════════ -->
+      <section id="screen-support-history" class="screen">
+        <div class="page-title-bar">
+          <h2 class="page-title">Histórico</h2>
+        </div>
+        <div class="support-history-list" id="support-history-list"></div>
+      </section>
+
+      <!-- ═══════════════════ SUPPORT: REPORTS ═══════════════════ -->
+      <section id="screen-support-reports" class="screen">
+        <div class="page-title-bar">
+          <h2 class="page-title">Relatórios</h2>
+        </div>
+        <div class="reports-grid">
+          <div class="report-card">
+            <span class="material-icons" style="color:#00FF66;">analytics</span>
+            <h4>Desempenho</h4>
+            <p>Taxa de resolução e tempo médio de resposta</p>
+          </div>
+          <div class="report-card">
+            <span class="material-icons" style="color:#FFB800;">sentiment_satisfied</span>
+            <h4>Satisfação</h4>
+            <p>NPS e avaliações dos atendimentos</p>
+          </div>
+          <div class="report-card">
+            <span class="material-icons" style="color:#00BFFF;">category</span>
+            <h4>Categorias</h4>
+            <p>Tipos mais frequentes de chamados</p>
+          </div>
+          <div class="report-card">
+            <span class="material-icons" style="color:#FF6B9D;">group</span>
+            <h4>Equipe</h4>
+            <p>Desempenho individual dos agentes</p>
+          </div>
+        </div>
+        <div class="support-metrics-card">
+          <h4 class="section-title">Métricas do Mês</h4>
+          <div class="metric-row"><span>Chamados resolvidos</span><span class="metric-value">487</span></div>
+          <div class="metric-row"><span>Taxa de satisfação</span><span class="metric-value text-green">94.5%</span></div>
+          <div class="metric-row"><span>Tempo médio de resposta</span><span class="metric-value">4 min</span></div>
+          <div class="metric-row"><span>Chamados reabertos</span><span class="metric-value" style="color:#EF4444;">12</span></div>
+        </div>
+      </section>
+
+      <!-- ═══════════════════ SUPPORT: CHAT ═══════════════════ -->
+      <section id="screen-support-chat" class="screen">
+        <div class="page-title-bar">
+          <h2 class="page-title">Chat Interno</h2>
+        </div>
+        <div class="chat-contacts-list" id="support-team-chat-list">
+          <!-- Populated with team members -->
+        </div>
+      </section>
+
+      <!-- ═══════════════════ SUPPORT: PROFILE ═══════════════════ -->
+      <section id="screen-support-profile" class="screen">
+        <div class="profile-header-card">
+          <div class="profile-avatar support-avatar"><span>ES</span></div>
+          <h3 class="profile-name">Estefany</h3>
+          <p class="profile-email">estefany@meljad.com</p>
+          <span class="profile-member-badge"><span class="material-icons" style="font-size:12px;">headset_mic</span> Agente de Suporte</span>
+        </div>
+        <div class="profile-menu">
+          <button class="profile-menu-item" onclick="navigateTo('support-history')"><span class="material-icons">history</span><span>Meus Atendimentos</span><span class="material-icons chevron">chevron_right</span></button>
+          <button class="profile-menu-item" onclick="navigateTo('support-reports')"><span class="material-icons">bar_chart</span><span>Meu Desempenho</span><span class="material-icons chevron">chevron_right</span></button>
+          <button class="profile-menu-item" onclick="navigateTo('support-chat')"><span class="material-icons">chat</span><span>Chat da Equipe</span><span class="material-icons chevron">chevron_right</span></button>
+          <div class="profile-divider"></div>
+          <button class="profile-menu-item"><span class="material-icons">settings</span><span>Configurações</span><span class="material-icons chevron">chevron_right</span></button>
+          <button class="profile-menu-item" onclick="navigateTo('login')" style="color:#EF4444;"><span class="material-icons">logout</span><span>Sair</span><span class="material-icons chevron">chevron_right</span></button>
+        </div>
+      </section>
+
+      <!-- ═══════════════════ ADMIN: DASHBOARD ═══════════════════ -->
+      <section id="screen-admin-dashboard" class="screen">
+        <div class="dashboard-title-container">
+          <h2 class="dashboard-title">Painel Administrativo</h2>
+          <p class="dashboard-subtitle">Visão geral da plataforma MELJAD</p>
+        </div>
+        <div class="admin-stats-grid" id="admin-platform-stats"></div>
+        <div class="admin-chart-card">
+          <h4 class="finance-chart-title">Crescimento de Usuários</h4>
+          <div class="simple-bar-chart" id="admin-users-chart"></div>
+        </div>
+        <div class="admin-quick-actions">
+          <button class="admin-action-btn" onclick="navigateTo('admin-approvals')">
+            <span class="material-icons">how_to_reg</span>
+            <span>Aprovações</span>
+            <span class="admin-action-badge" id="admin-approvals-badge">34</span>
+          </button>
+          <button class="admin-action-btn" onclick="navigateTo('admin-users')">
+            <span class="material-icons">people</span>
+            <span>Usuários</span>
+          </button>
+          <button class="admin-action-btn" onclick="navigateTo('admin-merchants')">
+            <span class="material-icons">storefront</span>
+            <span>Lojas</span>
+          </button>
+          <button class="admin-action-btn" onclick="navigateTo('admin-finance')">
+            <span class="material-icons">payments</span>
+            <span>Finanças</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ═══════════════════ ADMIN: USERS ═══════════════════ -->
+      <section id="screen-admin-users" class="screen">
+        <div class="page-title-bar">
+          <h2 class="page-title">Gerenciar Usuários</h2>
+          <span class="page-subtitle">125.840 registrados</span>
+        </div>
+        <div class="search-container">
+          <div class="search-input-wrapper">
+            <span class="material-icons search-icon">search</span>
+            <input type="text" placeholder="Buscar usuário...">
+          </div>
+        </div>
+        <div class="admin-table-list" id="admin-users-list"></div>
+      </section>
+
+      <!-- ═══════════════════ ADMIN: MERCHANTS ═══════════════════ -->
+      <section id="screen-admin-merchants" class="screen">
+        <div class="page-title-bar">
+          <h2 class="page-title">Gerenciar Comerciantes</h2>
+          <span class="page-subtitle">2.450 lojas</span>
+        </div>
+        <div class="admin-table-list" id="admin-merchants-list"></div>
+      </section>
+
+      <!-- ═══════════════════ ADMIN: DRIVERS ═══════════════════ -->
+      <section id="screen-admin-drivers" class="screen">
+        <div class="page-title-bar">
+          <h2 class="page-title">Gerenciar Entregadores</h2>
+          <span class="page-subtitle">890 entregadores</span>
+        </div>
+        <div class="admin-table-list" id="admin-drivers-list"></div>
+      </section>
+
+      <!-- ═══════════════════ ADMIN: SUPPORT ═══════════════════ -->
+      <section id="screen-admin-support" class="screen">
+        <div class="page-title-bar">
+          <h2 class="page-title">Gerenciar Suporte</h2>
+        </div>
+        <div class="support-service-stats">
+          <div class="service-stat"><div class="service-stat-num">47</div><div class="service-stat-label">Chamados Abertos</div></div>
+          <div class="service-stat"><div class="service-stat-num">23</div><div class="service-stat-label">Resolvidos Hoje</div></div>
+          <div class="service-stat"><div class="service-stat-num">94.5%</div><div class="service-stat-label">Satisfação</div></div>
+        </div>
+        <div class="admin-support-agents">
+          <h4 class="section-title">Agentes Ativos</h4>
+          <div class="agent-card"><div class="chat-avatar" style="background:#FF6B9D;">E</div><div><h4>Estefany</h4><p>8 chamados hoje • 100% satisfação</p></div><span class="status-dot online"></span></div>
+          <div class="agent-card"><div class="chat-avatar" style="background:#9D6BFF;">MA</div><div><h4>Maria</h4><p>6 chamados hoje • 92% satisfação</p></div><span class="status-dot online"></span></div>
+          <div class="agent-card"><div class="chat-avatar" style="background:#FFB800;">A</div><div><h4>Alan</h4><p>5 chamados hoje • 96% satisfação</p></div><span class="status-dot offline"></span></div>
+        </div>
+      </section>
+
+      <!-- ═══════════════════ ADMIN: APPROVALS ═══════════════════ -->
+      <section id="screen-admin-approvals" class="screen">
+        <div class="page-title-bar">
+          <h2 class="page-title">Aprovar Cadastros</h2>
+          <span class="page-subtitle" id="approvals-pending-count">4 pendentes</span>
+        </div>
+        <div class="approvals-list" id="admin-approvals-list"></div>
+      </section>
+
+      <!-- ═══════════════════ ADMIN: PRODUCTS ═══════════════════ -->
+      <section id="screen-admin-products" class="screen">
+        <div class="page-title-bar">
+          <h2 class="page-title">Gerenciar Produtos</h2>
+        </div>
+        <div class="admin-products-stats">
+          <div class="stock-stat-card"><span class="material-icons" style="color:#00FF66;">inventory_2</span><div class="stock-stat-num">45.2K</div><div class="stock-stat-label">Total Produtos</div></div>
+          <div class="stock-stat-card"><span class="material-icons" style="color:#FFB800;">report</span><div class="stock-stat-num">23</div><div class="stock-stat-label">Denunciados</div></div>
+          <div class="stock-stat-card"><span class="material-icons" style="color:#00BFFF;">new_releases</span><div class="stock-stat-num">156</div><div class="stock-stat-label">Novos Hoje</div></div>
+        </div>
+        <h4 class="section-title" style="padding:0 16px;">Produtos Recentes</h4>
+        <div class="merchant-products-list" id="admin-products-list"></div>
+      </section>
+
+      <!-- ═══════════════════ ADMIN: FINANCE ═══════════════════ -->
+      <section id="screen-admin-finance" class="screen">
+        <div class="page-title-bar">
+          <h2 class="page-title">Financeiro</h2>
+        </div>
+        <div class="finance-summary">
+          <div class="finance-card balance">
+            <span class="material-icons">account_balance</span>
+            <div class="finance-card-value">R$ 2.450.000</div>
+            <div class="finance-card-label">Receita Total</div>
+            <span class="kpi-badge-green" style="margin-top:4px;">+18.5%</span>
+          </div>
+          <div class="finance-row">
+            <div class="finance-card small"><div class="finance-card-value small">R$ 245.000</div><div class="finance-card-label">Comissões</div></div>
+            <div class="finance-card small"><div class="finance-card-value small">R$ 405.000</div><div class="finance-card-label">Lucro</div></div>
+          </div>
+        </div>
+        <div class="finance-chart-card">
+          <h4 class="finance-chart-title">Lucro Mensal</h4>
+          <div class="simple-bar-chart" id="admin-finance-chart"></div>
+        </div>
+      </section>
+
+      <!-- ═══════════════════ ADMIN: REPORTS ═══════════════════ -->
+      <section id="screen-admin-reports" class="screen">
+        <div class="page-title-bar">
+          <h2 class="page-title">Relatórios e Gráficos</h2>
+        </div>
+        <div class="reports-grid">
+          <div class="report-card" onclick="navigateTo('admin-finance')">
+            <span class="material-icons" style="color:#00FF66;">payments</span>
+            <h4>Financeiro</h4><p>Receitas, comissões e lucro</p>
+          </div>
+          <div class="report-card" onclick="navigateTo('admin-users')">
+            <span class="material-icons" style="color:#00BFFF;">people</span>
+            <h4>Usuários</h4><p>Crescimento e retenção</p>
+          </div>
+          <div class="report-card" onclick="navigateTo('admin-merchants')">
+            <span class="material-icons" style="color:#FFB800;">storefront</span>
+            <h4>Comerciantes</h4><p>Performance das lojas</p>
+          </div>
+          <div class="report-card" onclick="navigateTo('admin-drivers')">
+            <span class="material-icons" style="color:#FF6B9D;">local_shipping</span>
+            <h4>Entregas</h4><p>Eficiência e cobertura</p>
+          </div>
+          <div class="report-card" onclick="navigateTo('admin-support')">
+            <span class="material-icons" style="color:#9D6BFF;">headset_mic</span>
+            <h4>Suporte</h4><p>Satisfação e tempo de resposta</p>
+          </div>
+          <div class="report-card">
+            <span class="material-icons" style="color:#EF4444;">security</span>
+            <h4>Segurança</h4><p>Fraudes e denúncias</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════════════ ADMIN: SETTINGS ═══════════════════ -->
+      <section id="screen-admin-settings" class="screen">
+        <div class="page-title-bar">
+          <h2 class="page-title">Configurações</h2>
+        </div>
+        <div class="settings-section">
+          <div class="settings-group">
+            <h4 class="settings-group-title">Plataforma</h4>
+            <div class="settings-item"><span class="material-icons">palette</span><span>Tema Escuro</span><div class="toggle-switch active" id="theme-toggle"><div class="toggle-knob"></div></div></div>
+            <div class="settings-item"><span class="material-icons">language</span><span>Idioma</span><span class="settings-value">Português (BR)</span></div>
+            <div class="settings-item"><span class="material-icons">notifications</span><span>Notificações</span><div class="toggle-switch active"><div class="toggle-knob"></div></div></div>
+          </div>
+          <div class="settings-group">
+            <h4 class="settings-group-title">Comissões</h4>
+            <div class="settings-item"><span class="material-icons">percent</span><span>Taxa Padrão</span><span class="settings-value">10%</span></div>
+            <div class="settings-item"><span class="material-icons">local_shipping</span><span>Taxa de Entrega</span><span class="settings-value">R$ 5,00</span></div>
+          </div>
+          <div class="settings-group">
+            <h4 class="settings-group-title">Segurança</h4>
+            <div class="settings-item"><span class="material-icons">shield</span><span>Autenticação 2FA</span><div class="toggle-switch active"><div class="toggle-knob"></div></div></div>
+            <div class="settings-item"><span class="material-icons">vpn_key</span><span>API Keys</span><span class="material-icons chevron">chevron_right</span></div>
+          </div>
+          <div class="settings-group">
+            <h4 class="settings-group-title">Equipe</h4>
+            <div class="settings-item"><span class="material-icons">group</span><span>Membros</span><span class="settings-value">5</span></div>
+            <div class="settings-item"><span class="material-icons">admin_panel_settings</span><span>Permissões</span><span class="material-icons chevron">chevron_right</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════════════ ADMIN: MESSAGES ═══════════════════ -->
+      <section id="screen-admin-messages" class="screen">
+        <div class="page-title-bar">
+          <h2 class="page-title">Central de Mensagens</h2>
+        </div>
+        <div class="chat-contacts-list" id="admin-message-channels"></div>
+      </section>
+
+      <!-- ═══════════════════ ADMIN: CHAT MELJAD ═══════════════════ -->
+      <section id="screen-admin-chat" class="screen">
+        <div class="page-title-bar">
+          <h2 class="page-title">Chat da MELJAD</h2>
+          <p class="page-subtitle">Equipe interna</p>
+        </div>
+        <div class="meljad-team-section">
+          <h4 class="section-title">Membros da Equipe</h4>
+          <div class="team-members-grid" id="meljad-team-grid"></div>
+        </div>
+        <div class="chat-contacts-list" id="admin-chat-channels"></div>
       </section>
 
     </main>
 
-    <!-- BOTTOM FIXED NAV BAR -->
-    <nav class="bottom-nav">
-      <button class="nav-tab active" id="nav-home" onclick="navigateTo('home')">
-        <span class="material-icons">home</span>
-        <span>Início</span>
-      </button>
-      <button class="nav-tab" id="nav-categories" onclick="navigateTo('categories')">
-        <span class="material-icons">grid_view</span>
-        <span>Categorias</span>
-      </button>
-      <button class="nav-tab" id="nav-offers" onclick="navigateTo('offers')">
-        <span class="material-icons">local_offer</span>
-        <span>Ofertas</span>
-      </button>
-      <button class="nav-tab" id="nav-cart" onclick="navigateTo('cart')">
-        <span class="material-icons">shopping_bag</span>
-        <span>Carrinho</span>
-      </button>
-      <button class="nav-tab" id="nav-dashboard" onclick="navigateTo('dashboard')">
-        <span class="material-icons">person</span>
-        <span>Conta</span>
-      </button>
+    <!-- DYNAMIC BOTTOM NAV -->
+    <nav class="bottom-nav" id="bottom-nav">
+      <!-- Dynamically populated based on role -->
     </nav>
 
-    <!-- ADD PRODUCT MODAL (SELLER DASHBOARD) -->
+    <!-- ADD PRODUCT MODAL -->
     <div class="modal-overlay" id="add-product-modal">
       <div class="modal-card">
         <div class="modal-title">Adicionar Novo Produto</div>
-        <div class="modal-form-group">
-          <label for="new-prod-name">Nome do Produto</label>
-          <input type="text" id="new-prod-name" placeholder="Ex: Fone Bluetooth Pro Z1">
-        </div>
-        <div class="modal-form-group">
-          <label for="new-prod-price">Preço (R$)</label>
-          <input type="number" id="new-prod-price" step="0.01" placeholder="Ex: 299.99">
-        </div>
-        <div class="modal-form-group">
-          <label for="new-prod-category">Categoria</label>
+        <div class="modal-form-group"><label for="new-prod-name">Nome</label><input type="text" id="new-prod-name" placeholder="Ex: Fone Bluetooth Pro Z1"></div>
+        <div class="modal-form-group"><label for="new-prod-price">Preço (R$)</label><input type="number" id="new-prod-price" step="0.01" placeholder="Ex: 299.99"></div>
+        <div class="modal-form-group"><label for="new-prod-category">Categoria</label>
           <select id="new-prod-category">
             <option value="eletronicos">Eletrônicos</option>
             <option value="moda">Moda</option>
             <option value="casa">Casa</option>
             <option value="brinquedos">Brinquedos</option>
-            <option value="beleza">Bebê / Beleza</option>
+            <option value="beleza">Beleza</option>
           </select>
         </div>
         <div class="modal-buttons">
           <button class="modal-btn-cancel" id="btn-add-product-cancel">Cancelar</button>
-          <button class="modal-btn-confirm" id="btn-add-product-save">Salvar Produto</button>
+          <button class="modal-btn-confirm" id="btn-add-product-save">Salvar</button>
         </div>
       </div>
     </div>
 
+    <!-- PAYMENT SUCCESS MODAL -->
+    <div class="modal-overlay" id="payment-success-modal">
+      <div class="modal-card success-modal">
+        <div class="success-icon-ring"><span class="material-icons" style="font-size:48px;color:#00FF66;">check_circle</span></div>
+        <h3>Pagamento Confirmado!</h3>
+        <p>Seu pedido #MJ-94013 foi realizado com sucesso.</p>
+        <button class="btn-buy-now" onclick="closeModal('payment-success-modal');navigateTo('consumer-tracking');">Acompanhar Pedido</button>
+        <button class="btn-add-cart-outline" onclick="closeModal('payment-success-modal');navigateTo('consumer-home');">Voltar ao Início</button>
+      </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div class="toast" id="app-toast">
+      <span class="material-icons toast-icon">check_circle</span>
+      <span class="toast-text" id="toast-text">Ação realizada com sucesso!</span>
+    </div>
+
   </div>
 
-  <!-- Scripts -->
   <script src="js/mockData.js"></script>
   <script src="js/app.js"></script>
 </body>
