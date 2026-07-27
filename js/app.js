@@ -55,6 +55,7 @@ document.addEventListener("DOMContentLoaded", () => {
         { screen: "merchant-finance", icon: "payments", label: "Financeiro" },
         { screen: "merchant-reports", icon: "bar_chart", label: "Relatórios" },
         { screen: "merchant-promos", icon: "local_offer", label: "Promoções" },
+        { screen: "merchant-ads", icon: "campaign", label: "Propagandas" },
         { divider: true },
         { screen: "merchant-chat", icon: "chat", label: "Chat Clientes" },
         { screen: "merchant-chat-meljad", icon: "support_agent", label: "Chat MELJAD" },
@@ -147,6 +148,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const headerRoleBadge = document.getElementById("header-role-badge");
   const headerCartBtn = document.getElementById("header-cart-btn");
   const headerNotifBtn = document.getElementById("header-notifications-btn");
+  const headerThemeBtn = document.getElementById("header-theme-btn");
+  const themeIcon = document.getElementById("theme-icon");
   const sidebarMenu = document.getElementById("sidebar-menu-items");
 
   // ═══ INIT ═══
@@ -155,7 +158,29 @@ document.addEventListener("DOMContentLoaded", () => {
     setupSidebar();
     setupModals();
     setupChatInputs();
+    setupThemeToggle();
     startCountdown();
+  }
+
+  // ═══ THEME TOGGLE ═══
+  function setupThemeToggle() {
+    // Check saved theme
+    const savedTheme = localStorage.getItem("meljad_theme");
+    if (savedTheme === "light") {
+      document.body.classList.add("light-mode");
+      themeIcon.textContent = "dark_mode";
+    }
+
+    headerThemeBtn.addEventListener("click", () => {
+      document.body.classList.toggle("light-mode");
+      if (document.body.classList.contains("light-mode")) {
+        themeIcon.textContent = "dark_mode";
+        localStorage.setItem("meljad_theme", "light");
+      } else {
+        themeIcon.textContent = "light_mode";
+        localStorage.setItem("meljad_theme", "dark");
+      }
+    });
   }
 
   // ═══ LOGIN ═══
