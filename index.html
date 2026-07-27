@@ -38,6 +38,9 @@
         <span class="header-role-badge" id="header-role-badge"></span>
       </div>
       <div class="actions-right">
+        <button class="icon-btn" id="header-theme-btn" aria-label="Alternar Tema">
+          <span class="material-icons" id="theme-icon">light_mode</span>
+        </button>
         <button class="icon-btn" id="header-notifications-btn" aria-label="Notificações" style="display:none;">
           <span class="material-icons">notifications</span>
           <span class="notif-dot" id="header-notif-dot"></span>
@@ -698,6 +701,40 @@
           <button class="btn-action-yellow btn-sm"><span class="material-icons" style="font-size:14px;">add</span> Nova</button>
         </div>
         <div class="promos-list" id="merchant-promos-list"></div>
+      </section>
+
+      <!-- ═══════════════════ MERCHANT: ADS (PROPAGANDAS) ═══════════════════ -->
+      <section id="screen-merchant-ads" class="screen">
+        <div class="page-title-bar">
+          <h2 class="page-title">Propagandas</h2>
+          <button class="btn-action-yellow btn-sm"><span class="material-icons" style="font-size:14px;">add</span> Comprar</button>
+        </div>
+        <div class="section-padded" style="padding: 15px;">
+          <p class="text-sm text-gray" style="margin-bottom: 15px;">Destaque sua loja ou produtos nas páginas principais do MELJAD. Escolha um pacote para alcançar mais clientes.</p>
+          <div class="card-glass" style="margin-bottom: 15px; padding: 15px; border-radius: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+              <h3 style="font-size: 16px; margin: 0; color: var(--color-text-primary);">Banner Principal</h3>
+              <span class="badge" style="background: rgba(234,179,8,0.2); color: #EAB308; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold;">R$ 99/mês</span>
+            </div>
+            <p class="text-sm text-gray" style="margin: 0 0 15px 0;">Seu anúncio aparecerá no topo da página inicial dos consumidores na sua região.</p>
+            <button class="btn-buy-now"><span class="material-icons" style="font-size: 18px;">shopping_cart_checkout</span> Comprar Agora</button>
+          </div>
+          
+          <div class="card-glass" style="margin-bottom: 15px; padding: 15px; border-radius: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+              <h3 style="font-size: 16px; margin: 0; color: var(--color-text-primary);">Destaque de Busca</h3>
+              <span class="badge" style="background: rgba(234,179,8,0.2); color: #EAB308; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold;">R$ 49/mês</span>
+            </div>
+            <p class="text-sm text-gray" style="margin: 0 0 15px 0;">Sua loja aparecerá nas primeiras posições quando os clientes buscarem por produtos relacionados.</p>
+            <button class="btn-buy-now"><span class="material-icons" style="font-size: 18px;">shopping_cart_checkout</span> Comprar Agora</button>
+          </div>
+          
+          <h3 style="font-size: 16px; margin: 25px 0 15px 0; color: var(--color-text-primary);">Meus Anúncios Ativos</h3>
+          <div class="empty-state" style="padding: 30px 20px; text-align: center; background: rgba(255,255,255,0.02); border-radius: 12px; border: 1px dashed rgba(255,255,255,0.1);">
+            <span class="material-icons" style="font-size: 48px; color: rgba(255,255,255,0.2); margin-bottom: 10px;">campaign</span>
+            <p class="text-gray" style="font-size: 14px; margin: 0;">Você ainda não possui anúncios ativos.</p>
+          </div>
+        </div>
       </section>
 
       <!-- ═══════════════════ MERCHANT: CHAT WITH CUSTOMERS ═══════════════════ -->
